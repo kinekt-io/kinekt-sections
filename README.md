@@ -160,6 +160,8 @@ On mobile, Read More hides its media, Form Section uses centered square images, 
 
 Problem/Solution uses one scroll-scrubbed sticky infographic on mobile and desktop when motion is allowed; progress completes at its second internal heading and the image releases with the section. Mobile top spacing follows the inline gutter plus the header offset, with an opaque upper-gutter mask. Reduced-motion and no-JavaScript views retain both readable static states. Solution List labels use fixed 4px block padding and 8px inline padding at every width, zero margin and line-height1. FAQ overview actions align with the FAQ list's left edge on desktop and mobile. Insights bounds the sidebar's internal grid and search input, so intrinsic input widths and long facet labels cannot paint over the positive sidebar/result gap.
 
+Solution List packs its content-grid rows at the start instead of stretching them to match the media column. Labels retain their intrinsic height from typography, padding and border; long text can still wrap without a fixed-height constraint.
+
 ### Component defaults and theme roles
 
 Each section root carries `data-kinekt-section`. Its owning Astro component maps `--kiw--<section-slug>-<role>` overrides to canonical defaults in a static root rule inside its `<style is:global>` block; static mappings never use a root `style` attribute. Renderers define additional component aliases beside those styles. Use the nearest scale value instead of introducing a second spacing or typography scale.
