@@ -72,6 +72,12 @@ const manifest = {
       "localized": true,
       "description": "One or more direct contact actions using Button Allentown controls."
     },
+    "responseTime": {
+      "kind": "text",
+      "required": false,
+      "localized": true,
+      "description": "Optional response-time text below the action buttons and before the separate information note. Empty values are hidden."
+    },
     "actionNote": {
       "kind": "text",
       "required": false,

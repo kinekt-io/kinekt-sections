@@ -143,7 +143,6 @@ const hasMedia = Boolean(media && typeof media === 'object' && typeof media.url 
     }
     & .beta-tabs-allentown__intro {
       padding-block-end: var(--kiw--tabs-allentown-container-gap);
-      border-block-end: var(--border-width) solid var(--kinekt-component-line);
       text-align: center;
     }
     & .section-intro { --kinekt-component-reading-width: 100%; max-inline-size: none; }
@@ -195,8 +194,8 @@ const hasMedia = Boolean(media && typeof media === 'object' && typeof media.url 
     & .beta-tabs-allentown__panel-intro { display: grid; gap: var(--space-xl); text-align: center; }
     & .beta-tabs-allentown__panel-intro .section-intro__description:first-child { margin-block-start: 0; }
     & .beta-tabs-allentown__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-s); }
-    & .beta-tabs-allentown__action-note { display: flex; align-items: flex-start; justify-content: center; gap: var(--space-xs); margin: 0; color: var(--kinekt-component-muted); text-align: center; }
-    & .beta-tabs-allentown__action-note svg { flex: none; inline-size: 1em; block-size: 1em; margin-block-start: .15em; fill: currentColor; }
+    & .beta-tabs-allentown__action-note { display: flex; align-items: flex-start; justify-content: center; gap: var(--space-xs); margin: 0; color: var(--primary-semi-light); text-align: center; }
+    & .beta-tabs-allentown__action-note svg { flex: none; inline-size: 1em; block-size: 1em; margin-block-start: .15em; overflow: visible; fill: currentColor; }
     & .beta-tabs-allentown__form { --kiw--form-embed-allentown-fields-gap: var(--space-xl); }
     @media (max-width: 49.999rem) {
       --kiw--tabs-allentown-tab-size: var(--text-l);

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add optional localized Action Contact `responseTime` text below its buttons and before the independent information note; empty values stay hidden and existing content is not rewritten.
 - Support Font Awesome Brands SVG icons alongside Sharp Solid, including WhatsApp and Signal.
 - Keep pages buildable when stored icon names are invalid: omit optional icons and use `circle-question` for required icons. Editor validation now checks the installed icon registry, not just name syntax.
 
@@ -19,11 +20,15 @@
 - Add optional localized Solution List item CTA styles (`primary`, `secondary`, `clear`, or `clear-base`); retain CTA icons inside the rendered button.
 - Autoplay the HD Cells media accordion with six-second progress bars, synchronized media, hover/offscreen pause, and a permanent stop after explicit selection; reduced-motion and single-item views retain manual disclosures.
 - Add a localized Content width selector to all 53 sections and both catalogue inspectors: Standard, 80%, or 70% of the fixed desktop content-width cap, with responsive gutters and safe defaults for existing content.
-- Add localized image-or-video media selection to Process Story Allentown. Trusted video embed HTML renders at the selected aspect ratio and an optional image remains its no-JavaScript fallback.
+- Add localized image-or-video media selection to Process Story Allentown. Trusted video embed HTML owns its responsive dimensions and an optional image remains its no-JavaScript fallback.
 - Accept browser-valid CTA content-target anchors in the form `?query=value#element-id`; reject the former reversed query/fragment order.
 
 ### Changed
 
+- Keep manually selected HD Engineering topic details open, including keyboard selection and interaction within their content; only untouched default details auto-close.
+- Fix Solution List label padding at8px; align FAQ overview actions to their list at every width; match mobile Problem/Solution sticky spacing to its gutter and mask the upper gap.
+- Share mobile specification-table columns, reset Roadmap content list margins, preserve theme-aware Read More checks, and use neutral-dark for Roadmap future status without recoloring other states.
+- Give Proof Metrics Trinity's Intro a column flex layout with section-space-m gap, cap Engineering intros at60ch, retain6px information-card corners on mobile, and correct contact/tab note and intrinsic button presentation.
 - Align Featured Insights titles/excerpts, Density Comparison values and Progress List headings/statuses with their component typography tokens; keep status labels content-sized.
 - Balance Case Studies intro and Solution List callout copy, and enlarge Solution List media to one third of the desktop row.
 - Pause Process Story Trinity auto-progression on individual step hover or focus, not the section background. Use an exact `space-xl` intro/action gap.
