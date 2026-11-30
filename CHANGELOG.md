@@ -26,9 +26,11 @@
 ### Changed
 
 - Keep manually selected HD Engineering topic details open, including keyboard selection and interaction within their content; only untouched default details auto-close.
-- Fix Solution List label padding at8px; align FAQ overview actions to their list at every width; match mobile Problem/Solution sticky spacing to its gutter and mask the upper gap.
-- Share mobile specification-table columns, reset Roadmap content list margins, preserve theme-aware Read More checks, and use neutral-dark for Roadmap future status without recoloring other states.
-- Give Proof Metrics Trinity's Intro a column flex layout with section-space-m gap, cap Engineering intros at60ch, retain6px information-card corners on mobile, and correct contact/tab note and intrinsic button presentation.
+- Fix Solution List label padding at 4px block / 8px inline and prevent its content grid from stretching labels to the image height; align FAQ overview actions to their list at every width; remove extra mobile Problem/Solution top spacing and its upper-gutter mask while retaining the existing header offset and opaque stage.
+- Stack mobile specification labels above their values with space-xl vertical padding on every row, no inter-row gap and no horizontal scrolling; reset Roadmap content list margins and top-level checklist indentation, preserve theme-aware Read More checks, and use neutral-dark for Roadmap future status without recoloring other states.
+- Keep Proof Metrics Trinity's Intro compact with zero internal gap and activate its existing container gap with grid layout; cap Engineering intros at80ch, retain6px information-card corners on mobile, and correct contact/tab note and intrinsic button presentation.
+- Inset shared HD Engineering topic overlays by positive space-xs at both inline edges and the block end instead of extending them outside their image.
+- Let Contact Channels mobile intros use the available width while preserving the desktop one-third/two-thirds columns.
 - Align Featured Insights titles/excerpts, Density Comparison values and Progress List headings/statuses with their component typography tokens; keep status labels content-sized.
 - Balance Case Studies intro and Solution List callout copy, and enlarge Solution List media to one third of the desktop row.
 - Pause Process Story Trinity auto-progression on individual step hover or focus, not the section background. Use an exact `space-xl` intro/action gap.
