@@ -178,9 +178,9 @@ const [checkWidth, checkHeight, , , checkPath] = faCheck.icon
   }
   @media (max-width: 49.999rem) {
     .compatibility-specifications--allentown :is(h1, h2, h3, h4, h5, h6) { max-width: 100vw; }
-    .compatibility-specifications--allentown .compatibility-specifications__list-scroll { overflow-x: auto; }
-    .compatibility-specifications--allentown .compatibility-specifications__list { grid-template-columns: max-content max-content; column-gap: var(--kiw--compatibility-specifications-list-column-gap); inline-size: max-content; min-inline-size: 100%; }
-    .compatibility-specifications--allentown .compatibility-specifications__item { grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; }
+    .compatibility-specifications--allentown .compatibility-specifications__list { grid-template-columns: minmax(0, 1fr); inline-size: 100%; min-inline-size: 0; }
+    .compatibility-specifications--allentown .compatibility-specifications__item { grid-template-columns: minmax(0, 1fr); align-items: start; row-gap: var(--kiw--compatibility-specifications-list-column-gap); }
+    .compatibility-specifications--allentown .compatibility-specifications__item :is(dt, dd) { min-inline-size: 0; overflow-wrap: anywhere; }
   }
 </style>
 <style is:global>
