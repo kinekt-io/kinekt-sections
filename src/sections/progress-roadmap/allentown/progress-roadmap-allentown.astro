@@ -273,6 +273,8 @@ const ItemHeading = headingLevel === 'h1' ? 'h2' : headingLevel === 'h2' ? 'h3' 
       gap: var(--kiw--progress-roadmap-allentown-copy-gap);
       min-inline-size: 0;
     }
+    & .progress-roadmap-allentown__content ul { margin: 0; }
+    & .progress-roadmap-allentown__content ul li { margin-block-start: 0; }
     & .progress-roadmap-allentown__heading-group {
       display: grid;
       gap: var(--kiw--progress-roadmap-allentown-heading-gap);
@@ -314,7 +316,8 @@ const ItemHeading = headingLevel === 'h1' ? 'h2' : headingLevel === 'h2' ? 'h3' 
       overflow-wrap: anywhere;
       & span { min-inline-size: 0; }
       & svg { flex: none; inline-size: var(--text-m); block-size: var(--text-m); overflow: visible; color: var(--kiw--progress-roadmap-allentown-status-tone); }
-      &[data-tone='info'] { --kiw--progress-roadmap-allentown-status-tone: var(--info); }
+      &[data-tone='info'] { --kiw--progress-roadmap-allentown-status-tone: var(--info-color, var(--info)); }
+      &[data-status='todo'] { --kiw--progress-roadmap-allentown-status-tone: var(--neutral-dark); }
       &[data-tone='success'] { --kiw--progress-roadmap-allentown-status-tone: var(--kiw--progress-roadmap-allentown-accent); }
       &[data-tone='warning'] { --kiw--progress-roadmap-allentown-status-tone: var(--warning); }
       &[data-tone='error'] { --kiw--progress-roadmap-allentown-status-tone: var(--error); }
@@ -325,8 +328,7 @@ const ItemHeading = headingLevel === 'h1' ? 'h2' : headingLevel === 'h2' ? 'h3' 
       overflow-wrap: anywhere;
       & > :first-child { margin-block-start: 0; }
       & > :last-child { margin-block-end: 0; }
-      & ul { margin: 0; padding-inline-start: var(--space-l); }
-      & ul li { margin-block-start: 0; }
+      & ul { padding-inline-start: var(--space-l); }
       & > ul > li::before { background-color: var(--kiw--progress-roadmap-allentown-accent); }
     }
     & .progress-roadmap-allentown__facts {

@@ -211,9 +211,9 @@ const topicIds = topics.map((_, index) => `${baseId}-topic-${index + 1}`)
 
     initializeKinektInteractions(section)
 
-    // Topic details are readable by default without JavaScript. With enhancement, automatically
-    // managed details open for each active tab and close after three seconds in view. A toggle
-    // click makes that topic manual: a manual open persists and a manual close stays closed.
+    // Topic details are readable by default without JavaScript. With enhancement, the initially active tab's
+    // details close after three seconds in view. A toggle, tab selection, or interaction in details makes that
+    // topic manual: a manual open persists and a manual close stays closed.
     type TopicDetailsState = {
       toggle: HTMLButtonElement
       details: HTMLElement
@@ -302,15 +302,36 @@ const topicIds = topics.map((_, index) => `${baseId}-topic-${index + 1}`)
       setExpanded(state, true)
       syncAutoClose(state)
     }
+    const makeManual = (state: TopicDetailsState) => {
+      state.manual = true
+      cancelAutoClose(state)
+    }
+    const makeActiveTabManual = () => {
+      const activePanel = panels.find((panel) => !panel.hidden)
+      const state = topicDetails.find((candidate) => candidate.panel === activePanel)
+      if (!state) return
+      makeManual(state)
+      setExpanded(state, true)
+    }
 
     topicDetails.forEach((state) => {
       state.toggle.hidden = false
       setExpanded(state, true)
       state.toggle.addEventListener('click', () => {
-        state.manual = true
-        cancelAutoClose(state)
+        makeManual(state)
         setExpanded(state, !isExpanded(state))
       })
+      const keepDetailsOpen = () => {
+        makeManual(state)
+        setExpanded(state, true)
+      }
+      state.details.addEventListener('focusin', keepDetailsOpen)
+      state.details.addEventListener('pointerdown', keepDetailsOpen)
+    })
+
+    tablist?.addEventListener('click', makeActiveTabManual)
+    tablist?.addEventListener('keydown', (event) => {
+      if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(event.key)) makeActiveTabManual()
     })
 
     if (topicDetails.length > 0) {
@@ -451,11 +472,11 @@ const topicIds = topics.map((_, index) => `${baseId}-topic-${index + 1}`)
   .hd-cells-engineering-allentown :is(.hd-cells-engineering-allentown__cells, .hd-cells-engineering-allentown__engineering) { display: grid; gap: var(--kiw--hd-cells-engineering-part-gap); min-width: 0; }
   .hd-cells-engineering-allentown .hd-cells-engineering-allentown__header { display: grid; justify-items: center; width: 100%; margin-inline: auto; text-align: center; }
   .hd-cells-engineering-allentown .section-intro { display: grid; justify-items: center; gap: var(--kiw--hd-cells-engineering-intro-gap); }
+  .hd-cells-engineering-allentown .hd-cells-engineering-allentown__engineering .section-intro { inline-size: 100%; max-inline-size: 60ch; margin-inline: auto; }
   .hd-cells-engineering-allentown .section-intro :is(.section-intro__accent, .section-intro__heading, .section-intro__description) { margin: 0; }
   .hd-cells-engineering-allentown .section-intro__heading-group { display: grid; justify-items: center; gap: var(--kiw--hd-cells-engineering-heading-stack-gap); }
   .hd-cells-engineering-allentown .section-intro__heading { max-width: none; font-size: var(--kiw--hd-cells-engineering-heading-size); }
   .hd-cells-engineering-allentown .section-intro__description { max-width: none; color: var(--kiw--hd-cells-engineering-description-color); font-size: var(--kiw--hd-cells-engineering-description-font-size); line-height: var(--kinekt-component-text-line-height); text-wrap: balance; }
-  .hd-cells-engineering-allentown .section-intro__description > * { margin-block: 0; }
 
   /* High-density cells */
   .hd-cells-engineering-allentown .hd-cells-engineering-allentown__cells { inline-size: 100%; margin-inline: auto; }
