@@ -368,6 +368,7 @@ Customer-owned Payload configurations can import `ctaFields` and `ctaStyleField`
 - Process Story Allentown video wrappers leave `aspect-ratio` unset so a responsive embed owns its dimensions; image ratios and the media/content column override remain unchanged. Its localized `markerType` already supports `label-number`.
 - Tabs notes use `--primary-semi-light` and preserve SVG overflow; their intro divider is omitted while tab underlines remain. Contact Channels actions retain intrinsic button widths and nonwrapping labels in a wrapping group.
 - HD Engineering intro blocks are centered with an80ch cap in combined and standalone sections. Proof Metrics Trinity keeps its864px intro cap and gives the Intro a column flex layout with `--section-space-m` gap.
+- Shared HD Engineering topic overlays use positive `--space-xs` inline and bottom insets inside their image. The existing mobile flow layout, blur, white text and manual interaction behavior remain unchanged.
 
 ## Standalone high-density sections
 
