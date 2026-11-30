@@ -26,7 +26,7 @@
 ### Changed
 
 - Keep manually selected HD Engineering topic details open, including keyboard selection and interaction within their content; only untouched default details auto-close.
-- Fix Solution List label padding at8px; align FAQ overview actions to their list at every width; match mobile Problem/Solution sticky spacing to its gutter and mask the upper gap.
+- Fix Solution List label padding at 4px block / 8px inline; align FAQ overview actions to their list at every width; match mobile Problem/Solution sticky spacing to its gutter and mask the upper gap.
 - Share mobile specification-table columns, reset Roadmap content list margins, preserve theme-aware Read More checks, and use neutral-dark for Roadmap future status without recoloring other states.
 - Give Proof Metrics Trinity's Intro a column flex layout with section-space-m gap, cap Engineering intros at60ch, retain6px information-card corners on mobile, and correct contact/tab note and intrinsic button presentation.
 - Align Featured Insights titles/excerpts, Density Comparison values and Progress List headings/statuses with their component typography tokens; keep status labels content-sized.
