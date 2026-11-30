@@ -367,7 +367,7 @@ Customer-owned Payload configurations can import `ctaFields` and `ctaStyleField`
 - Read More checklist marks use its theme-aware accent. Roadmap content lists reset UL margins and LI start margins within that section only. Compatibility Specifications shares mobile column tracks across rows while retaining horizontal scrolling.
 - Process Story Allentown video wrappers leave `aspect-ratio` unset so a responsive embed owns its dimensions; image ratios and the media/content column override remain unchanged. Its localized `markerType` already supports `label-number`.
 - Tabs notes use `--primary-semi-light` and preserve SVG overflow; their intro divider is omitted while tab underlines remain. Contact Channels actions retain intrinsic button widths and nonwrapping labels in a wrapping group.
-- HD Engineering intro blocks are centered with a60ch cap in combined and standalone sections. Proof Metrics Trinity keeps its864px intro cap and gives the Intro a column flex layout with `--section-space-m` gap.
+- HD Engineering intro blocks are centered with an80ch cap in combined and standalone sections. Proof Metrics Trinity keeps its864px intro cap and gives the Intro a column flex layout with `--section-space-m` gap.
 
 ## Standalone high-density sections
 
