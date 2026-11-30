@@ -367,7 +367,8 @@ Customer-owned Payload configurations can import `ctaFields` and `ctaStyleField`
 - Read More checklist marks use its theme-aware accent. Roadmap content lists reset UL margins and LI start margins within that section only. Compatibility Specifications stacks each label above its value on mobile, with space-xl above and below every row and no gap between rows, wrapping within the available width without horizontal scrolling; desktop keeps its two-column layout.
 - Process Story Allentown video wrappers leave `aspect-ratio` unset so a responsive embed owns its dimensions; image ratios and the media/content column override remain unchanged. Its localized `markerType` already supports `label-number`.
 - Tabs notes use `--primary-semi-light` and preserve SVG overflow; their intro divider is omitted while tab underlines remain. Contact Channels actions retain intrinsic button widths and nonwrapping labels in a wrapping group.
-- HD Engineering intro blocks are centered with an80ch cap in combined and standalone sections. Proof Metrics Trinity keeps its864px intro cap and gives the Intro a column flex layout with `--section-space-m` gap.
+- HD Engineering intro blocks are centered with an80ch cap in combined and standalone sections. Proof Metrics Trinity keeps its864px intro cap and gives the Intro a column flex layout with zero internal gap.
+- Proof Metrics Trinity's container is a grid so its existing section-space-l gap separates the Intro, metrics and callout rather than being ignored by block layout.
 - Shared HD Engineering topic overlays use positive `--space-xs` inline and bottom insets inside their image. The existing mobile flow layout, blur, white text and manual interaction behavior remain unchanged.
 - Roadmap top-level description checklists have no outer inline indentation, aligning their checkmarks with the preceding paragraph. Nested list indentation and other sections are unchanged.
 
