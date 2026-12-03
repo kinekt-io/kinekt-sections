@@ -1,0 +1,205 @@
+---
+import ChecklistItem from '../../../components/checklist-item/allentown/checklist-item-allentown.astro'
+import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
+import { ctaGroupActions } from '../../../shared/content.js'
+import CtaAction from '../../../shared/cta-action-allentown.astro'
+import { normalizeSectionContentWidth } from '../../../shared/section-width.js'
+import '../../../styles/wireframe-tokens.css'
+import type { StreamerTrinityContent } from './streamer-trinity.types.js'
+
+interface Props extends StreamerTrinityContent {
+  headingLevel?: 'h1' | 'h2' | 'h3'
+}
+
+const { id, theme = 'dark', intro, checklistItems, ctas, headingLevel = 'h2' } = Astro.props as Props
+const items = checklistItems.filter((item) => item?.text)
+const actions = ctaGroupActions(ctas)
+---
+
+<section class="streamer-trinity" id={id} data-kinekt-section data-kinekt-content-width={normalizeSectionContentWidth(Astro.props.contentWidth)} data-kinekt-theme={theme}>
+  <div class="streamer-trinity__container">
+    <div class="streamer-trinity__content">
+      <SectionIntro intro={intro} headingLevel={headingLevel} accentStyle="heading" />
+      {items.length > 0 && (
+        <ul class="streamer-trinity__checklist" style={{ '--streamer-trinity-checklist-rows': Math.ceil(items.length / 2) }}>
+          {items.map((item) => <ChecklistItem item={item} class="streamer-trinity__checklist-item" />)}
+        </ul>
+      )}
+    </div>
+    {actions.length > 0 && (
+      <nav class="streamer-trinity__actions" aria-label="Section actions">
+        {actions.map((action, index) => (
+          <CtaAction cta={action} class="streamer-trinity__action" style={action.style ?? (index === 0 ? 'primary' : 'clear')} />
+        ))}
+      </nav>
+    )}
+  </div>
+</section>
+
+<style is:global>
+  :where(.streamer-trinity[data-kinekt-section]) {
+    --kiw--streamer-trinity-site-width: var(--website-width);
+    --kiw--streamer-trinity-content-width: var(--desktop-content-width);
+    --kiw--streamer-trinity-inline-space: var(--section-gutter);
+    --kiw--streamer-trinity-block-space: var(--section-space-xl);
+    --kiw--streamer-trinity-body-gap: var(--space-xl);
+    --kiw--streamer-trinity-intro-gap: var(--space-m);
+    --kiw--streamer-trinity-heading-gap: var(--space-xxs);
+    --kiw--streamer-trinity-reading-width: var(--width-l);
+    --kiw--streamer-trinity-checklist-gap: var(--space-s);
+    --kiw--streamer-trinity-checklist-column-gap: var(--section-space-l);
+    --kiw--streamer-trinity-actions-gap: var(--space-m);
+    --kiw--streamer-trinity-canvas: var(--neutral-light);
+    --kiw--streamer-trinity-surface: var(--white);
+    --kiw--streamer-trinity-ink: var(--primary-ultra-dark);
+    --kiw--streamer-trinity-muted: var(--primary-semi-dark);
+    --kiw--streamer-trinity-line: var(--primary-ultra-light);
+    --kiw--streamer-trinity-accent: var(--accent-dark);
+    --kiw--streamer-trinity-action: var(--primary-ultra-dark);
+    --kiw--streamer-trinity-action-text: var(--white);
+    --kiw--streamer-trinity-action-icon: var(--accent-semi-dark);
+    --kiw--streamer-trinity-subtle: var(--primary);
+    --kinekt-component-canvas: var(--kinekt-section-canvas, var(--kiw--streamer-trinity-canvas));
+    --kinekt-component-surface: var(--kinekt-section-surface, var(--kiw--streamer-trinity-surface));
+    --kinekt-component-ink: var(--kinekt-section-ink, var(--kiw--streamer-trinity-ink));
+    --kinekt-component-muted: var(--kinekt-section-muted, var(--kiw--streamer-trinity-muted));
+    --kinekt-component-line: var(--kinekt-section-line, var(--kiw--streamer-trinity-line));
+    --kinekt-component-accent: var(--kinekt-section-accent, var(--kiw--streamer-trinity-accent));
+    --kinekt-component-action: var(--kinekt-section-action, var(--kiw--streamer-trinity-action));
+    --kinekt-component-action-text: var(--kinekt-section-action-text, var(--kiw--streamer-trinity-action-text));
+    --kinekt-component-action-icon: var(--kinekt-section-action-icon, var(--kiw--streamer-trinity-action-icon));
+    --kinekt-component-subtle: var(--kinekt-section-subtle, var(--kiw--streamer-trinity-subtle));
+    --kinekt-component-heading-font-family: var(--kinekt-section-heading-font-family, var(--heading-font-family));
+    --kinekt-component-heading-font-weight: var(--kinekt-section-heading-font-weight, var(--heading-font-weight));
+    --kinekt-component-heading-letter-spacing: var(--kinekt-section-heading-letter-spacing, var(--heading-letter-spacing));
+    --kinekt-component-heading-line-height: var(--kinekt-section-heading-line-height, var(--heading-line-height));
+    --kinekt-component-text-line-height: var(--kinekt-section-text-line-height, var(--text-line-height));
+  }
+
+  :where(.streamer-trinity[data-kinekt-section][data-kinekt-theme='light']) {
+    --kiw--streamer-trinity-canvas: var(--neutral-ultra-light);
+    --kiw--streamer-trinity-accent: var(--accent-dark);
+  }
+
+  :where(.streamer-trinity[data-kinekt-section][data-kinekt-theme='semi-dark']) {
+    --kiw--streamer-trinity-canvas: var(--primary-dark);
+    --kiw--streamer-trinity-surface: var(--primary-semi-dark);
+    --kiw--streamer-trinity-ink: var(--white);
+    --kiw--streamer-trinity-muted: var(--primary-light);
+    --kiw--streamer-trinity-line: var(--primary-semi-light);
+    --kiw--streamer-trinity-accent: var(--accent-light);
+    --kiw--streamer-trinity-action: var(--white);
+    --kiw--streamer-trinity-action-text: var(--primary-ultra-dark);
+  }
+
+  :where(.streamer-trinity[data-kinekt-section][data-kinekt-theme='dark']) {
+    --kiw--streamer-trinity-canvas: var(--primary-ultra-dark);
+    --kiw--streamer-trinity-surface: var(--primary-semi-dark);
+    --kiw--streamer-trinity-ink: var(--white);
+    --kiw--streamer-trinity-muted: var(--primary-ultra-light);
+    --kiw--streamer-trinity-line: var(--primary-semi-light);
+    --kiw--streamer-trinity-accent: var(--accent-light);
+    --kiw--streamer-trinity-action: var(--white);
+    --kiw--streamer-trinity-action-text: var(--primary-ultra-dark);
+  }
+
+  .streamer-trinity {
+    box-sizing: border-box;
+    padding-block: var(--kiw--streamer-trinity-block-space);
+    color: var(--kinekt-component-ink);
+    background: var(--kinekt-component-canvas);
+    font-family: var(--text-font-family);
+    font-size: var(--text-m);
+    font-weight: var(--text-font-weight);
+    line-height: var(--kinekt-component-text-line-height);
+
+    & *,
+    & *::before,
+    & *::after { box-sizing: border-box; }
+
+    & .streamer-trinity__container {
+      display: grid;
+      inline-size: 100%;
+      max-inline-size: min(var(--kiw--streamer-trinity-site-width), calc(var(--kiw--streamer-trinity-content-width) + (var(--kiw--streamer-trinity-inline-space) * 2)));
+      gap: var(--kiw--streamer-trinity-body-gap);
+      margin-inline: auto;
+      padding-inline: var(--kiw--streamer-trinity-inline-space);
+    }
+
+    & .streamer-trinity__content,
+    & .section-intro { display: grid; min-inline-size: 0; }
+
+    & .streamer-trinity__content { gap: var(--kiw--streamer-trinity-body-gap); }
+    & .section-intro { gap: var(--kiw--streamer-trinity-intro-gap); }
+    & .section-intro__heading-group { display: grid; gap: var(--kiw--streamer-trinity-heading-gap); }
+    & .section-intro :is(.section-intro__accent, .section-intro__heading, .section-intro__description) { margin: 0; }
+
+    & .section-intro__accent {
+      color: var(--kinekt-component-accent);
+      font-family: var(--mono-font-family);
+      font-size: var(--text-xs);
+      font-weight: var(--heading-font-weight);
+      letter-spacing: var(--heading-letter-spacing);
+      text-transform: uppercase;
+    }
+
+    & .section-intro__heading {
+      max-inline-size: var(--kiw--streamer-trinity-reading-width);
+      color: var(--kinekt-component-ink);
+    }
+    & .section-intro__heading:is(h1) { font-size: var(--h2); }
+    & .section-intro__heading:is(h2) { font-size: var(--h3); }
+    & .section-intro__heading:is(h3) { font-size: var(--h4); }
+
+    & .section-intro__description {
+      max-inline-size: var(--kiw--streamer-trinity-reading-width);
+      color: var(--kinekt-component-muted);
+      font-size: var(--text-l);
+    }
+    & .section-intro__description > * { margin-block: 0; }
+
+    & .streamer-trinity__checklist {
+      --kiw--checklist-item-allentown-text-color: var(--kinekt-component-ink);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--kiw--streamer-trinity-checklist-gap);
+      max-inline-size: var(--kiw--streamer-trinity-reading-width);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & .streamer-trinity__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--kiw--streamer-trinity-actions-gap);
+    }
+
+    & .streamer-trinity__action svg { inline-size: 1em; block-size: 1em; }
+  }
+
+  .streamer-trinity[data-kinekt-section] {
+    --kinekt-section-content-width: var(--desktop-content-width);
+    --kiw--streamer-trinity-content-width: var(--kinekt-section-content-width);
+    &[data-kinekt-content-width='80'] { --kinekt-section-content-width: calc(var(--desktop-content-width) * .8); }
+    &[data-kinekt-content-width='70'] { --kinekt-section-content-width: calc(var(--desktop-content-width) * .7); }
+    &[data-kinekt-content-width='50'] { --kinekt-section-content-width: calc(var(--desktop-content-width) * .5); }
+  }
+
+  @media (min-width: 50rem) {
+    .streamer-trinity .streamer-trinity__checklist {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--streamer-trinity-checklist-rows), auto);
+      grid-auto-flow: column;
+      column-gap: var(--kiw--streamer-trinity-checklist-column-gap);
+    }
+  }
+
+  @media (max-width: 49.999rem) {
+    .streamer-trinity[data-kinekt-section] {
+      --kiw--streamer-trinity-content-width: 100%;
+      --kiw--streamer-trinity-reading-width: 100%;
+    }
+  }
+</style>

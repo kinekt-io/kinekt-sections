@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add prerelease Streamer Trinity with localized Intro, a fixed-checkmark list in two desktop/one mobile columns, and zero-to-two standard CTAs. Its checklist text follows section ink (white on dark), independently of the accent-colored checks and other checklist components. Keep customer-specific decoration outside shared content and preserve existing Streamer records.
+
 - Add optional localized Action Contact `responseTime` text below its buttons and before the independent information note; empty values stay hidden and existing content is not rewritten.
 - Support Font Awesome Brands SVG icons alongside Sharp Solid, including WhatsApp and Signal.
 - Keep pages buildable when stored icon names are invalid: omit optional icons and use `circle-question` for required icons. Editor validation now checks the installed icon registry, not just name syntax.
@@ -25,8 +27,10 @@
 
 ### Changed
 
+- Restore Action Contact's existing space-m heading-to-description gap by removing its description from the more-specific margin reset; other sections and spacing roles are unchanged.
+
 - Keep manually selected HD Engineering topic details open, including keyboard selection and interaction within their content; only untouched default details auto-close.
-- Fix Solution List label padding at 4px block / 8px inline and prevent its content grid from stretching labels to the image height; align FAQ overview actions to their list at every width; remove extra mobile Problem/Solution top spacing and its upper-gutter mask while retaining the existing header offset and opaque stage.
+- Fix Solution List label padding at 11px block / 16px inline and prevent its content grid from stretching labels to the image height; align FAQ overview actions to their list at every width; remove extra mobile Problem/Solution top spacing and its upper-gutter mask while retaining the existing header offset and opaque stage.
 - Stack mobile specification labels above their values with space-xl vertical padding on every row, no inter-row gap and no horizontal scrolling; reset Roadmap content list margins and top-level checklist indentation, preserve theme-aware Read More checks, and use neutral-dark for Roadmap future status without recoloring other states.
 - Keep Proof Metrics Trinity's Intro compact with zero internal gap and activate its existing container gap with grid layout; cap Engineering intros at80ch, retain6px information-card corners on mobile, and correct contact/tab note and intrinsic button presentation.
 - Inset shared HD Engineering topic overlays by positive space-xs at both inline edges and the block end instead of extending them outside their image.

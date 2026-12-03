@@ -685,6 +685,17 @@
       "import": "./dist/sections/streamer/allentown/streamer-allentown.types.js",
       "types": "./dist/sections/streamer/allentown/streamer-allentown.types.d.ts"
     },
+    "./sections/streamer-trinity.astro": "./src/sections/streamer/trinity/streamer-trinity.astro",
+    "./sections/streamer-trinity.payload": {
+      "default": "./dist/sections/streamer/trinity/streamer-trinity.payload.js",
+      "import": "./dist/sections/streamer/trinity/streamer-trinity.payload.js",
+      "types": "./dist/sections/streamer/trinity/streamer-trinity.payload.d.ts"
+    },
+    "./sections/streamer-trinity.types": {
+      "default": "./dist/sections/streamer/trinity/streamer-trinity.types.js",
+      "import": "./dist/sections/streamer/trinity/streamer-trinity.types.js",
+      "types": "./dist/sections/streamer/trinity/streamer-trinity.types.d.ts"
+    },
     "./sections/support-contact-allentown.astro": "./src/sections/support-contact/allentown/support-contact-allentown.astro",
     "./sections/support-contact-allentown.payload": {
       "default": "./dist/sections/support-contact/allentown/support-contact-allentown.payload.js",
