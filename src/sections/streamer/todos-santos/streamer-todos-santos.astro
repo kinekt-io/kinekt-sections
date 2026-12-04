@@ -1,0 +1,178 @@
+---
+import ChecklistItem from '../../../components/checklist-item/allentown/checklist-item-allentown.astro'
+import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
+import { ctaGroupActions } from '../../../shared/content.js'
+import CtaAction from '../../../shared/cta-action-allentown.astro'
+import { normalizeSectionContentWidth } from '../../../shared/section-width.js'
+import '../../../styles/wireframe-tokens.css'
+import type { StreamerTodosSantosContent } from './streamer-todos-santos.types.js'
+
+interface Props extends StreamerTodosSantosContent {
+  headingLevel?: 'h1' | 'h2' | 'h3'
+}
+
+const { id, theme = 'dark', intro, ctas, checklistHeading, checklistItems, headingLevel = 'h2' } = Astro.props as Props
+const ChecklistHeading = headingLevel === 'h1' ? 'h2' : headingLevel === 'h2' ? 'h3' : 'h4'
+const actions = ctaGroupActions(ctas)
+---
+
+<section class="streamer-todos-santos" id={id} data-kinekt-section data-kinekt-content-width={normalizeSectionContentWidth(Astro.props.contentWidth)} data-kinekt-theme={theme}>
+  <div class="streamer-todos-santos__container">
+    <div class="streamer-todos-santos__layout">
+      <div class="streamer-todos-santos__intro">
+        <SectionIntro intro={intro} headingLevel={headingLevel} accentStyle="heading" />
+        {actions.length > 0 && (
+          <nav class="streamer-todos-santos__actions" aria-label="Section actions">
+            {actions.map((action, index) => (
+              <CtaAction cta={action} class="streamer-todos-santos__action" style={action.style ?? (index === 0 ? 'primary' : 'clear')} />
+            ))}
+          </nav>
+        )}
+      </div>
+      <div class="streamer-todos-santos__details">
+        <ChecklistHeading class="streamer-todos-santos__checklist-heading">{checklistHeading}</ChecklistHeading>
+        <ul class="streamer-todos-santos__checklist">
+          {checklistItems.map((item) => <ChecklistItem item={item} class="streamer-todos-santos__checklist-item" />)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  :where(.streamer-todos-santos[data-kinekt-section]) {
+    --kiw--streamer-todos-santos-site-width: var(--website-width);
+    --kiw--streamer-todos-santos-content-width: var(--desktop-content-width);
+    --kiw--streamer-todos-santos-inline-space: var(--section-gutter);
+    --kiw--streamer-todos-santos-block-space: var(--section-space-xl);
+    --kiw--streamer-todos-santos-column-gap: var(--section-space-l);
+    --kiw--streamer-todos-santos-body-gap: var(--section-space-xs);
+    --kiw--streamer-todos-santos-intro-gap: var(--space-m);
+    --kiw--streamer-todos-santos-checklist-gap: var(--space-l);
+    --kiw--streamer-todos-santos-row-space: var(--space-m);
+    --kiw--streamer-todos-santos-actions-gap: var(--space-m);
+    --kiw--streamer-todos-santos-reading-width: var(--width-m);
+    --kiw--streamer-todos-santos-canvas: var(--neutral-light);
+    --kiw--streamer-todos-santos-surface: var(--white);
+    --kiw--streamer-todos-santos-ink: var(--primary-ultra-dark);
+    --kiw--streamer-todos-santos-muted: var(--primary-semi-dark);
+    --kiw--streamer-todos-santos-line: var(--primary-ultra-light);
+    --kiw--streamer-todos-santos-accent: var(--accent-dark);
+    --kiw--streamer-todos-santos-action: var(--primary-ultra-dark);
+    --kiw--streamer-todos-santos-action-text: var(--white);
+    --kiw--streamer-todos-santos-action-icon: var(--accent-semi-dark);
+    --kiw--streamer-todos-santos-subtle: var(--primary);
+    --kinekt-component-canvas: var(--kinekt-section-canvas, var(--kiw--streamer-todos-santos-canvas));
+    --kinekt-component-surface: var(--kinekt-section-surface, var(--kiw--streamer-todos-santos-surface));
+    --kinekt-component-ink: var(--kinekt-section-ink, var(--kiw--streamer-todos-santos-ink));
+    --kinekt-component-muted: var(--kinekt-section-muted, var(--kiw--streamer-todos-santos-muted));
+    --kinekt-component-line: var(--kinekt-section-line, var(--kiw--streamer-todos-santos-line));
+    --kinekt-component-accent: var(--kinekt-section-accent, var(--kiw--streamer-todos-santos-accent));
+    --kinekt-component-action: var(--kinekt-section-action, var(--kiw--streamer-todos-santos-action));
+    --kinekt-component-action-text: var(--kinekt-section-action-text, var(--kiw--streamer-todos-santos-action-text));
+    --kinekt-component-action-icon: var(--kinekt-section-action-icon, var(--kiw--streamer-todos-santos-action-icon));
+    --kinekt-component-subtle: var(--kinekt-section-subtle, var(--kiw--streamer-todos-santos-subtle));
+    --kinekt-component-heading-font-family: var(--kinekt-section-heading-font-family, var(--heading-font-family));
+    --kinekt-component-heading-font-weight: var(--kinekt-section-heading-font-weight, var(--heading-font-weight));
+    --kinekt-component-heading-letter-spacing: var(--kinekt-section-heading-letter-spacing, var(--heading-letter-spacing));
+    --kinekt-component-heading-line-height: var(--kinekt-section-heading-line-height, var(--heading-line-height));
+    --kinekt-component-text-line-height: var(--kinekt-section-text-line-height, var(--text-line-height));
+  }
+
+  :where(.streamer-todos-santos[data-kinekt-theme='light']) {
+    --kiw--streamer-todos-santos-canvas: var(--neutral-ultra-light);
+  }
+
+  :where(.streamer-todos-santos[data-kinekt-theme='semi-dark'], .streamer-todos-santos[data-kinekt-theme='dark']) {
+    --kiw--streamer-todos-santos-canvas: var(--primary-dark);
+    --kiw--streamer-todos-santos-surface: var(--primary-semi-dark);
+    --kiw--streamer-todos-santos-ink: var(--white);
+    --kiw--streamer-todos-santos-muted: var(--primary-light);
+    --kiw--streamer-todos-santos-line: var(--primary-semi-light);
+    --kiw--streamer-todos-santos-accent: var(--accent-light);
+    --kiw--streamer-todos-santos-action: var(--white);
+    --kiw--streamer-todos-santos-action-text: var(--primary-ultra-dark);
+  }
+
+  :where(.streamer-todos-santos[data-kinekt-theme='dark']) {
+    --kiw--streamer-todos-santos-canvas: var(--primary-ultra-dark);
+    --kiw--streamer-todos-santos-muted: var(--primary-ultra-light);
+  }
+
+  .streamer-todos-santos {
+    box-sizing: border-box;
+    padding-block: var(--kiw--streamer-todos-santos-block-space);
+    color: var(--kinekt-component-ink);
+    background: var(--kinekt-component-canvas);
+    font-family: var(--text-font-family);
+    font-size: var(--text-m);
+    line-height: var(--kinekt-component-text-line-height);
+
+    & *, & *::before, & *::after { box-sizing: border-box; }
+    & .streamer-todos-santos__container {
+      container-type: inline-size;
+      inline-size: 100%;
+      max-inline-size: min(var(--kiw--streamer-todos-santos-site-width), calc(var(--kiw--streamer-todos-santos-content-width) + (var(--kiw--streamer-todos-santos-inline-space) * 2)));
+      margin-inline: auto;
+      padding-inline: var(--kiw--streamer-todos-santos-inline-space);
+    }
+    & .streamer-todos-santos__layout {
+      display: grid;
+      align-items: center;
+      gap: var(--kiw--streamer-todos-santos-column-gap);
+    }
+    & .streamer-todos-santos__intro, & .streamer-todos-santos__details, & .section-intro {
+      display: grid;
+      min-inline-size: 0;
+    }
+    & .streamer-todos-santos__intro { gap: var(--kiw--streamer-todos-santos-body-gap); }
+    & .section-intro { gap: var(--kiw--streamer-todos-santos-intro-gap); }
+    & .section-intro :is(.section-intro__accent, .section-intro__heading, .section-intro__description) { margin: 0; }
+    & .section-intro__heading, & .section-intro__description { max-inline-size: var(--kiw--streamer-todos-santos-reading-width); }
+    & .section-intro__heading:is(h1) { font-size: var(--h2); }
+    & .section-intro__heading:is(h2) { font-size: var(--h3); }
+    & .section-intro__heading:is(h3) { font-size: var(--h4); }
+    & .streamer-todos-santos__details { gap: var(--kiw--streamer-todos-santos-checklist-gap); }
+    & .streamer-todos-santos__checklist-heading {
+      margin: 0;
+      font-family: var(--heading-font-family);
+      font-size: var(--text-xl);
+      font-weight: var(--heading-font-weight);
+      line-height: var(--kinekt-component-text-line-height);
+      text-wrap: balance;
+    }
+    & .streamer-todos-santos__checklist {
+      --kiw--checklist-item-allentown-text-color: var(--kinekt-component-ink);
+      --kiw--checklist-item-allentown-line-height: var(--text-line-height);
+      --kiw--checklist-item-allentown-wrap-line-height: var(--text-line-height);
+      display: grid;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    & .streamer-todos-santos__checklist-item { padding-block: var(--kiw--streamer-todos-santos-row-space); }
+    & .streamer-todos-santos__checklist-item:first-child { padding-block-start: 0; }
+    & .streamer-todos-santos__checklist-item:last-child { padding-block-end: 0; }
+    & .streamer-todos-santos__checklist-item + .streamer-todos-santos__checklist-item { border-block-start: var(--border-width) solid var(--kinekt-component-line); }
+    & .streamer-todos-santos__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kiw--streamer-todos-santos-actions-gap); }
+  }
+
+  .streamer-todos-santos[data-kinekt-section] {
+    --kinekt-section-content-width: var(--desktop-content-width);
+    --kiw--streamer-todos-santos-content-width: var(--kinekt-section-content-width);
+    &[data-kinekt-content-width='80'] { --kinekt-section-content-width: calc(var(--desktop-content-width) * .8); }
+    &[data-kinekt-content-width='70'] { --kinekt-section-content-width: calc(var(--desktop-content-width) * .7); }
+    &[data-kinekt-content-width='50'] { --kinekt-section-content-width: calc(var(--desktop-content-width) * .5); }
+  }
+
+  @container (min-width: 50rem) {
+    .streamer-todos-santos .streamer-todos-santos__layout { grid-template-columns: minmax(0, 27fr) minmax(0, 16fr); }
+  }
+
+  @media (max-width: 49.999rem) {
+    .streamer-todos-santos[data-kinekt-section] {
+      --kiw--streamer-todos-santos-content-width: 100%;
+      --kiw--streamer-todos-santos-reading-width: 100%;
+    }
+  }
+</style>
