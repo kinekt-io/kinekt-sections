@@ -1,0 +1,19 @@
+---
+import StreamerTodosSantos from './streamer-todos-santos.astro'
+---
+
+<StreamerTodosSantos
+  theme="dark"
+  intro={{
+    accentHeading: 'Ordering & delivery',
+    heading: 'Supply that scales with your program',
+    description: { html: '<p>We match your production schedule, from first order to full-scale.</p>' },
+  }}
+  ctas={{ buttons: [{ label: 'Book a call', href: '#contact', style: 'primary', icon: 'chevron-right' }] }}
+  checklistHeading="The benefits of Tulip’s supply chain:"
+  checklistItems={[
+    { text: 'Orders start from a single prototype' },
+    { text: 'Thorough test on your platform before commitments' },
+    { text: 'Reliable scale through Tulip’s cell supplier network' },
+  ]}
+/>

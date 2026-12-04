@@ -4,9 +4,10 @@
 
 ### Added
 
+- Add prerelease Streamer Todos Santos: localized Intro and zero-to-two standard CTAs beside a titled checklist with separated rows. Narrow containers stack Intro/actions before the checklist. Reuse shared Checklist Item and theme tokens; keep customer glows and all customer integration outside the shared section.
 - Add prerelease Streamer Trinity with localized Intro, a fixed-checkmark list in two desktop/one mobile columns, and zero-to-two standard CTAs. Its checklist text follows section ink (white on dark), independently of the accent-colored checks and other checklist components. Keep customer-specific decoration outside shared content and preserve existing Streamer records.
 
-- Add optional localized Action Contact `responseTime` text below its buttons and before the independent information note; empty values stay hidden and existing content is not rewritten.
+- Add optional localized Action Contact `responseTime` text directly below the action heading and above its buttons; empty values stay hidden and existing content is not rewritten.
 - Support Font Awesome Brands SVG icons alongside Sharp Solid, including WhatsApp and Signal.
 - Keep pages buildable when stored icon names are invalid: omit optional icons and use `circle-question` for required icons. Editor validation now checks the installed icon registry, not just name syntax.
 
@@ -27,6 +28,8 @@
 
 ### Changed
 
+- Give Product Hero Allentown equal desktop content/media tracks instead of a fixed-width text column; preserve full-width mobile intros and independent article-card excerpt limits.
+- Remove obsolete Tabs Allentown intro bottom padding so the existing container gap supplies title-to-content spacing only once.
 - Restore Action Contact's existing space-m heading-to-description gap by removing its description from the more-specific margin reset; other sections and spacing roles are unchanged.
 
 - Keep manually selected HD Engineering topic details open, including keyboard selection and interaction within their content; only untouched default details auto-close.

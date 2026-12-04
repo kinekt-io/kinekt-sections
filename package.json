@@ -685,6 +685,17 @@
       "import": "./dist/sections/streamer/allentown/streamer-allentown.types.js",
       "types": "./dist/sections/streamer/allentown/streamer-allentown.types.d.ts"
     },
+    "./sections/streamer-todos-santos.astro": "./src/sections/streamer/todos-santos/streamer-todos-santos.astro",
+    "./sections/streamer-todos-santos.payload": {
+      "default": "./dist/sections/streamer/todos-santos/streamer-todos-santos.payload.js",
+      "import": "./dist/sections/streamer/todos-santos/streamer-todos-santos.payload.js",
+      "types": "./dist/sections/streamer/todos-santos/streamer-todos-santos.payload.d.ts"
+    },
+    "./sections/streamer-todos-santos.types": {
+      "default": "./dist/sections/streamer/todos-santos/streamer-todos-santos.types.js",
+      "import": "./dist/sections/streamer/todos-santos/streamer-todos-santos.types.js",
+      "types": "./dist/sections/streamer/todos-santos/streamer-todos-santos.types.d.ts"
+    },
     "./sections/streamer-trinity.astro": "./src/sections/streamer/trinity/streamer-trinity.astro",
     "./sections/streamer-trinity.payload": {
       "default": "./dist/sections/streamer/trinity/streamer-trinity.payload.js",

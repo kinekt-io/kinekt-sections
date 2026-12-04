@@ -381,6 +381,9 @@ Editors own localized `contentWidth`, `theme`, `intro`, `checklistItems` (one or
 
 Customer decoration is not shared content: Tulip applies its existing dark-section heightmap in the customer stylesheet, with no background-media editor fields. Existing Streamer records are not automatically converted; an editor must add the new block, retain the Intro/CTA values and move its checklist copy into `checklistItems`.
 
+`Streamer Todos Santos` (`beta-streamer-todos-santos`) is a separate compact composition based on [Handoff (dev), Section - Scale and supply chain](https://www.figma.com/design/7rHrxb3twyBvPo9QxkOBly/KSW-1-Tulip-Tech-Website?node-id=6347-156285). Intro and optional actions sit beside a required checklist heading and one or more checklist rows, with separators between rows. Narrow containers stack Intro, actions and checklist in that order. All editor fields are localized; theme, width and fixed decorative checks use existing contracts. Customer-specific glows, CMS registration and content replacement are not included. See its [component contract](src/sections/streamer/todos-santos/README.md).
+
+
 ## Standalone high-density sections
 
 `HD Cells Allentown` (`beta-hd-cells-allentown`) and `HD Engineering Allentown` (`beta-hd-engineering-allentown`) are independent prerelease sections decomposed from [High-density tech — Section HD Cells + Engineering](https://www.figma.com/design/7rHrxb3twyBvPo9QxkOBly/KSW-1-Tulip-Tech-Website?node-id=5240-412556). Each owns localized `theme`, `contentWidth` and `intro`; neither adds a gradient.
