@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add prerelease Streamer Todos Santos: localized Intro and zero-to-two standard CTAs beside a titled checklist with separated rows. Narrow containers stack Intro/actions before the checklist. Reuse shared Checklist Item and theme tokens; keep customer glows and all customer integration outside the shared section.
 - Add prerelease Streamer Trinity with localized Intro, a fixed-checkmark list in two desktop/one mobile columns, and zero-to-two standard CTAs. Its checklist text follows section ink (white on dark), independently of the accent-colored checks and other checklist components. Keep customer-specific decoration outside shared content and preserve existing Streamer records.
 
 - Add optional localized Action Contact `responseTime` text below its buttons and before the independent information note; empty values stay hidden and existing content is not rewritten.
