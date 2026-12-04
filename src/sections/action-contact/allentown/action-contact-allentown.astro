@@ -58,7 +58,8 @@ const actionNoteIcon = ctaIconPaths('circle-info')!
         <div class="beta-action-contact-allentown__details">
           <section class="beta-action-contact-allentown__action">
             <h3 class="beta-action-contact-allentown__action-heading">{actionHeading}</h3>
-            {(actionList.length > 0 || responseTimeText || actionNote) && (
+            {responseTimeText && <p class="beta-action-contact-allentown__response-time">{responseTimeText}</p>}
+            {(actionList.length > 0 || actionNote) && (
               <div class="beta-action-contact-allentown__action-controls">
                 {actionList.length > 0 && (
                   <nav class="beta-action-contact-allentown__actions" aria-label="Contact actions">
@@ -67,7 +68,6 @@ const actionNoteIcon = ctaIconPaths('circle-info')!
                     ))}
                   </nav>
                 )}
-                {responseTimeText && <p class="beta-action-contact-allentown__response-time">{responseTimeText}</p>}
                 {actionNote && <p class="beta-action-contact-allentown__action-note"><svg aria-hidden="true" viewBox={actionNoteIcon.viewBox} fill="currentColor"><path d={actionNoteIcon.path} /></svg><span>{actionNote}</span></p>}
               </div>
             )}

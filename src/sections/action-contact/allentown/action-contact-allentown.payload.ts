@@ -76,7 +76,7 @@ const manifest = {
       "kind": "text",
       "required": false,
       "localized": true,
-      "description": "Optional response-time text below the action buttons and before the separate information note. Empty values are hidden."
+      "description": "Optional response-time text directly below the action heading and above the action buttons. Empty values are hidden."
     },
     "actionNote": {
       "kind": "text",
