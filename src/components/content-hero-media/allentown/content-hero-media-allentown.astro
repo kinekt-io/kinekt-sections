@@ -1,6 +1,7 @@
 ---
 import { faPlay } from '@fortawesome/sharp-solid-svg-icons'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import type { Media } from '../../../shared/content.js'
 import { isSafeWebUrl } from '../../../urls.js'
 
@@ -42,7 +43,7 @@ const classes = ['content-hero-media-allentown', sourceType && `content-hero-med
 ---
 {(image || video || externalVideoUrl) && (
   <div class={classes} data-kinekt-hero-media>
-    {image && <KinektMedia media={image} class="content-hero-media-allentown__picture" imageClass="content-hero-media-allentown__image" loading={loading} fetchpriority="high" />}
+    {image && <KinektMedia sizes={mediaSizeHints.half} media={image} class="content-hero-media-allentown__picture" imageClass="content-hero-media-allentown__image" loading={loading} fetchpriority="high" />}
     {video && (
       <>
         <video class="content-hero-media-allentown__video" controls playsinline preload="metadata" poster={poster?.url} data-kinekt-hero-media-video><source src={video.url} /></video>

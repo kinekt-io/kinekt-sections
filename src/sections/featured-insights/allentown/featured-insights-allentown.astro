@@ -8,6 +8,7 @@ import { faChevronRight } from '@fortawesome/sharp-solid-svg-icons'
 import { ctaIconPaths, isCtaIcon } from '../../../shared/cta-icons.js'
 import type { Media, SectionIntro as SectionIntroContent } from '../../../shared/content.js'
 import { articleTypeLabel } from '../../../shared/article-type.js'
+import { mediaSizeHints, mediaSizes, mediaSrcset } from '../../../shared/media.js'
 
 type Theme = 'light' | 'semi-light' | 'semi-dark' | 'dark'
 interface Cta { label: string; href: string; style?: 'primary' | 'secondary' | 'clear' | 'clear-base'; icon?: string }
@@ -46,7 +47,7 @@ const featuredKindIcon = featured && kindIconOf(featured)
     <div class="featured-insights-allentown__content">
       {featured && <article class="featured-insights-allentown__featured">
         {featured.image && <picture class="featured-insights-allentown__media">
-          {featured.image.sources?.length && <source type="image/avif" srcset={featured.image.sources.map((source) => `${source.url} ${source.width}w`).join(', ')} sizes={featured.image.sizes} />}
+          {featured.image.sources?.length && <source type="image/avif" srcset={mediaSrcset(featured.image)} sizes={mediaSizes(featured.image, mediaSizeHints.half)} />}
           <img src={featured.image.url} alt={featured.image.alt} width={featured.image.width} height={featured.image.height} data-fallback-url={featured.image.fallbackUrl} loading="lazy" decoding="async" />
         </picture>}
         <SubtitleFlightPath class="featured-insights-allentown__featured-header" labelClass="featured-insights-allentown__eyebrow" text="Featured" size="small" />

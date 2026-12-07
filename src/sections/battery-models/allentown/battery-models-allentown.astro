@@ -78,7 +78,7 @@ const descriptionHtml = (description: BatteryModel['description']) => typeof des
         {models.map((model) => (
           <li class="beta-battery-models-allentown__model">
             <article class="beta-battery-models-allentown__model-card">
-              <KinektMedia class="beta-battery-models-allentown__model-media" imageClass="beta-battery-models-allentown__model-image" media={model.image} />
+              <KinektMedia sizes={"(min-width: 90rem) 480px, (min-width: 50rem) 50vw, 100vw"} class="beta-battery-models-allentown__model-media" imageClass="beta-battery-models-allentown__model-image" media={model.image} />
               <div class="beta-battery-models-allentown__model-text">
                 <div class="beta-battery-models-allentown__model-content">
                   <ModelHeading class="beta-battery-models-allentown__model-title">{model.title}</ModelHeading>
@@ -104,7 +104,7 @@ const descriptionHtml = (description: BatteryModel['description']) => typeof des
               const itemIcon = iconFor(item.cta.cta)
               return (
                 <li class="beta-battery-models-allentown__cross-sell-item">
-                  <KinektMedia class="beta-battery-models-allentown__cross-sell-media" imageClass="beta-battery-models-allentown__cross-sell-image" media={item.image} />
+                  <KinektMedia sizes={"100px"} class="beta-battery-models-allentown__cross-sell-media" imageClass="beta-battery-models-allentown__cross-sell-image" media={item.image} />
                   <div class="beta-battery-models-allentown__cross-sell-content">
                     <ItemHeading class="beta-battery-models-allentown__cross-sell-title">{item.title}</ItemHeading>
                     <Button class="beta-battery-models-allentown__cross-sell-action" size="s" href={item.cta.cta.href} label={item.cta.cta.label} style="clear">{itemIcon && <svg data-kinekt-cta-icon aria-hidden="true" width="1em" height="1em" viewBox={itemIcon.viewBox} fill="currentColor"><path d={itemIcon.path} /></svg>}</Button>

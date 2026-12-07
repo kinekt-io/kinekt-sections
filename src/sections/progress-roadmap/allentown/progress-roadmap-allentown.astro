@@ -56,7 +56,7 @@ const ItemHeading = headingLevel === 'h1' ? 'h2' : headingLevel === 'h2' ? 'h3' 
             const facts = (item.facts ?? []).filter((fact) => fact?.label && fact?.value)
             return <article class="progress-roadmap-allentown__item" data-progress-roadmap-item={item.status}>
               {(item.media || visualIcon) && <div class="progress-roadmap-allentown__visual">
-                {item.media ? <KinektMedia media={item.media} class="progress-roadmap-allentown__media" imageClass="progress-roadmap-allentown__image" loading="lazy" /> : visualIcon && <svg class="progress-roadmap-allentown__visual-icon" aria-hidden="true" focusable="false" viewBox={visualIcon.viewBox} fill="currentColor"><path d={visualIcon.path} /></svg>}
+                {item.media ? <KinektMedia sizes={"100px"} media={item.media} class="progress-roadmap-allentown__media" imageClass="progress-roadmap-allentown__image" loading="lazy" /> : visualIcon && <svg class="progress-roadmap-allentown__visual-icon" aria-hidden="true" focusable="false" viewBox={visualIcon.viewBox} fill="currentColor"><path d={visualIcon.path} /></svg>}
               </div>}
               <div class="progress-roadmap-allentown__content">
                 <div class="progress-roadmap-allentown__heading-group">

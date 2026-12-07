@@ -2,6 +2,7 @@
 import '../../../styles/wireframe-tokens.css'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import { ctaGroupActions, isLinkCta, type Media } from '../../../shared/content.js'
 import type { HeroContent } from './hero-allentown.types.js'
 import { isSafeCtaHref, isSafeWebUrl } from '../../../urls.js'
@@ -29,7 +30,7 @@ if (mobileImage) assertSafeImage(mobileImage, 'mobileImage')
         ))}
       </div>}
     </header>
-    <KinektMedia class="hero-allentown__media" imageClass="hero-allentown__image" media={image} mobileMedia={mobileImage} loading="eager" fetchpriority="high" />
+    <KinektMedia sizes={mediaSizeHints.half} class="hero-allentown__media" imageClass="hero-allentown__image" media={image} mobileMedia={mobileImage} loading="eager" fetchpriority="high" />
   </div>
 </section>
 <style is:global>

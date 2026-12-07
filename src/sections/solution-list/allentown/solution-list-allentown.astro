@@ -3,6 +3,7 @@ import '../../../styles/wireframe-tokens.css'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import Label from '../../../atoms/label/allentown/label-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import Button from '../../../controls/button/allentown/button-allentown.astro'
 import Callout from '../../../components/callout/allentown/callout-allentown.astro'
 import { ctaIconPaths, isCtaIcon } from '../../../shared/cta-icons.js'
@@ -26,7 +27,7 @@ const action = (value: any) => value?.cta ?? value
     <ul class="beta-solution-list-allentown__items">
       {items.map((item: any, index: number) => (
         <li id={toc[index].id}><article>
-          <KinektMedia class="beta-solution-list-allentown__media" imageClass="beta-solution-list-allentown__image" media={item.image} />
+          <KinektMedia sizes={mediaSizeHints.third} class="beta-solution-list-allentown__media" imageClass="beta-solution-list-allentown__image" media={item.image} />
           <div class="beta-solution-list-allentown__content">
             <div class="beta-solution-list-allentown__body">
               <div class="beta-solution-list-allentown__heading-group">

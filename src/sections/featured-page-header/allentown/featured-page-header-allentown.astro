@@ -2,6 +2,7 @@
 import '../../../styles/wireframe-tokens.css'
 import Button from '../../../controls/button/allentown/button-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import SubtitleFlightPath from '../../../primitives/subtitle-flight-path/subtitle-flight-path.astro'
 import type { Media, SectionIntro as SectionIntroContent } from '../../../shared/content.js'
@@ -58,7 +59,7 @@ const ctaIcon = ctaIconPaths('chevron-right')
     {featured && <article class="featured-page-header-allentown__featured">
       <SubtitleFlightPath class="featured-page-header-allentown__featured-label" text={`Featured ${kind}`} size="small" />
       <div class:list={['featured-page-header-allentown__featured-body', media && 'featured-page-header-allentown__featured-body--media']}>
-        {media && <KinektMedia media={media} class="featured-page-header-allentown__media" imageClass="featured-page-header-allentown__image" loading={mediaLoading} />}
+        {media && <KinektMedia sizes={mediaSizeHints.third} media={media} class="featured-page-header-allentown__media" imageClass="featured-page-header-allentown__image" loading={mediaLoading} />}
         <div class="featured-page-header-allentown__featured-content">
           <div class="featured-page-header-allentown__featured-copy">
             <FeaturedHeading class="featured-page-header-allentown__featured-title">{featured.title}</FeaturedHeading>

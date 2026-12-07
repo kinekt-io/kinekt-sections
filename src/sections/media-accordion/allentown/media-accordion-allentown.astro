@@ -3,6 +3,7 @@ import '../../../styles/wireframe-tokens.css'
 import AccordionItem, { type AccordionItemContent } from '../../../components/accordion-item/allentown/accordion-item-allentown.astro'
 import CtaAction from '../../../shared/cta-action-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import { ctaGroupActions, type Cta, type CtaGroup, type Media, type RichText, type SectionIntro as SectionIntroContent } from '../../../shared/content.js'
 import type { BetaTheme } from '../../../shared/payload.js'
@@ -44,7 +45,7 @@ const hasMedia = Boolean(media && typeof media === 'object' && typeof media.url 
     </header>
 
     <div class:list={['media-accordion-allentown__body', { 'media-accordion-allentown__body--media': hasMedia }]}>
-      {hasMedia && media && <KinektMedia media={media} class="media-accordion-allentown__media" imageClass="media-accordion-allentown__image" loading={mediaLoading} />}
+      {hasMedia && media && <KinektMedia sizes={mediaSizeHints.half} media={media} class="media-accordion-allentown__media" imageClass="media-accordion-allentown__image" loading={mediaLoading} />}
       <ul class="media-accordion-allentown__items" data-kinekt-disclosure-group>
         {items.map((item, index) => (
           <li class="media-accordion-allentown__item">

@@ -66,6 +66,7 @@
 
 ### Fixed
 
+- Always emit a `sizes` attribute for responsive media. Without one, browsers assumed every image spanned the viewport and downloaded renditions sized for full width, even for small cards. Lazy media uses `sizes="auto, …"`; each placement supplies a layout hint measured from its rendered width. `KinektMedia` accepts a `sizes` hint, content-supplied `sizes` text still wins and a raw Payload rendition map is never rendered as the attribute. Case Studies slide images now render their AVIF renditions instead of only the full-size file.
 - Replace Output Card Grid Allentown's fixed Primary/Secondary Payload groups with the standard collapsed zero-to-two CTA array and per-action styles. Before updating a populated CMS, migrate stored `ctas.primary`/`ctas.secondary` objects to CTA rows, preserving their selected styles and targets.
 - Replace Read More Allentown's fixed Primary/Secondary Payload groups with the standard collapsed zero-to-two CTA array and per-action styles. Before updating a populated CMS, migrate stored `ctas.primary`/`ctas.secondary` objects to CTA rows, preserving their selected styles and targets.
 

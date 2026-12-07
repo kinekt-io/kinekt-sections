@@ -3,6 +3,7 @@ import '../../../styles/wireframe-tokens.css'
 import { faCheck } from '@fortawesome/sharp-solid-svg-icons'
 import CtaAction from '../../../shared/cta-action-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import { ctaGroupActions, isLinkCta, type Cta, type CtaGroup, type Media, type RichText, type SectionIntro as SectionIntroContent } from '../../../shared/content.js'
 import type { BetaTheme } from '../../../shared/payload.js'
@@ -74,7 +75,7 @@ const [checkWidth, checkHeight, , , checkPath] = faCheck.icon
         ))}
       </div>}
     </div>
-    {heroMedia && <KinektMedia media={heroMedia} mobileMedia={heroMobileMedia} class="product-hero-allentown__media" imageClass="product-hero-allentown__image" loading={mediaLoading} fetchpriority={mediaLoading === 'eager' ? 'high' : undefined} />}
+    {heroMedia && <KinektMedia sizes={mediaSizeHints.half} media={heroMedia} mobileMedia={heroMobileMedia} class="product-hero-allentown__media" imageClass="product-hero-allentown__image" loading={mediaLoading} fetchpriority={mediaLoading === 'eager' ? 'high' : undefined} />}
   </div>
 </section>
 <style is:global>

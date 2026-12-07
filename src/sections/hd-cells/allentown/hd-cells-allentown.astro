@@ -2,6 +2,7 @@
 import '../../../styles/wireframe-tokens.css'
 import HdCellItem, { type HdCellItemContent } from '../../../components/hd-cell-item/allentown/hd-cell-item-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import type { RichText, SectionIntro as SectionIntroContent, SectionTheme } from '../../../shared/content.js'
 import { richTextToHtml } from '../../../shared/rich-text.js'
@@ -42,7 +43,7 @@ const cellMedia = cells.map((item, index) => ({ media: item.media, index })).fil
         <div class="hd-cells-allentown__media">
           {cellMedia.map(({ media, index }, position) => (
             <div class="hd-cells-allentown__media-item" data-hd-cell-media={index} hidden={position !== 0}>
-              <KinektMedia media={media} imageClass="hd-cells-allentown__image" loading="eager" fetchpriority="high" />
+              <KinektMedia sizes={mediaSizeHints.half} media={media} imageClass="hd-cells-allentown__image" loading="eager" fetchpriority="high" />
             </div>
           ))}
         </div>
