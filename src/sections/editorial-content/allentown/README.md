@@ -17,7 +17,7 @@ It must not accept arbitrary HTML, customer-specific block definitions, or uncon
 
 The renderer accepts Payload Lexical (`{ root }`, converted with the shared `richTextToHtml`), pre-rendered `{ html }` or a plain string. It is styled to the Article ["Section - Content"](https://www.figma.com/design/7rHrxb3twyBvPo9QxkOBly/KSW-1-Tulip-Tech-Website?node-id=5639-526201) and the [Case Template body](https://www.figma.com/design/7rHrxb3twyBvPo9QxkOBly/KSW-1-Tulip-Tech-Website?node-id=5639-525236) through semantic markup, which the inline block converters should emit:
 
-- headings `h2`–`h6` (an `h2` is sized as Figma's D H3 and the paragraph after it is the text-xl lead), paragraphs, lists, links, and `hr` (the flight-path divider)
+- headings `h2`–`h6` (an `h2` is sized as Figma's D H3), paragraphs, lists, links, and `hr` (the flight-path divider); ordinary paragraphs retain the same `--text-l` body size after headings, without changing token-driven sibling spacing
 - Editorial Media: `figure` with an image and an optional `figcaption`
 - Quote: `blockquote` (CSS adds the quote marks), optionally inside a `figure` whose `figcaption` holds a `strong` name and a `span` role
 - Intro: `hgroup` (accent `p` + heading) followed by its description `p`
