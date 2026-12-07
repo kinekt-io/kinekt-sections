@@ -8,6 +8,7 @@ import { faChevronRight } from '@fortawesome/sharp-solid-svg-icons'
 import { ctaIconPaths, isCtaIcon } from '../../../shared/cta-icons.js'
 import type { Media, SectionIntro as SectionIntroContent } from '../../../shared/content.js'
 import { articleTypeLabel } from '../../../shared/article-type.js'
+import { truncateCardExcerpt } from '../../../shared/card-excerpt.js'
 
 type Theme = 'light' | 'semi-light' | 'semi-dark' | 'dark'
 interface Cta { label: string; href: string; style?: 'primary' | 'secondary' | 'clear' | 'clear-base'; icon?: string }
@@ -37,15 +38,6 @@ const recent = insightSources.filter((insight) => insight !== featured).slice(0,
 const kindIconOf = (insight: Insight) => isCtaIcon(insight.kindIcon) ? ctaIconPaths(insight.kindIcon) : undefined
 const featuredKindLabel = articleTypeLabel(featured?.kind)
 const featuredKindIcon = featured && kindIconOf(featured)
-const excerptSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-const recentDescription = (excerpt: string): string => {
-  let length = 0
-  for (const { index } of excerptSegmenter.segment(excerpt)) {
-    if (length === 50) return `${excerpt.slice(0, index)}…`
-    length += 1
-  }
-  return excerpt
-}
 ---
 <section class="featured-insights-allentown" id={id} data-kinekt-section data-kinekt-content-width={normalizeSectionContentWidth(Astro.props.contentWidth)} data-kinekt-theme={theme}>
   <div class="featured-insights-allentown__container">
@@ -72,7 +64,7 @@ const recentDescription = (excerpt: string): string => {
           return <li class="featured-insights-allentown__recent-list-item"><article class="featured-insights-allentown__recent-article">
             {kindLabelValue && <p class="featured-insights-allentown__kind">{kindIcon && <svg class="featured-insights-allentown__kind-icon" aria-hidden="true" focusable="false" viewBox={kindIcon.viewBox} fill="currentColor"><path d={kindIcon.path} /></svg>}<span class="featured-insights-allentown__kind-label">{kindLabelValue}</span></p>}
             <h3 class="featured-insights-allentown__recent-title">{insight.title}</h3>
-            {insight.excerpt && <p class="featured-insights-allentown__recent-description">{recentDescription(insight.excerpt)}</p>}
+            {insight.excerpt && <p class="featured-insights-allentown__recent-description">{truncateCardExcerpt(insight.excerpt)}</p>}
             <Button class="featured-insights-allentown__link" href={insight.href} label="Read more" style="clear"><svg aria-hidden="true" width="1em" height="1em" viewBox={`0 0 ${faChevronRight.icon[0]} ${faChevronRight.icon[1]}`} fill="currentColor"><path d={faChevronRight.icon[4] as string} /></svg></Button>
           </article></li>
         })}</ol>

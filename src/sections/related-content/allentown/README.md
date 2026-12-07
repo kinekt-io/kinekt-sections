@@ -10,5 +10,6 @@ The section frame is "Section - Featured insights" in both templates: [Article T
 - The integration adapter receives renderer-shaped `contentSources` from the CMS request path. The Astro renderer does not query content or synthesize cards.
 - Automatic selection can resolve to no cards. The section still renders its intro and optional overview CTA without a phantom card.
 - Each resolved card derives its title, excerpt, image, metadata, and canonical route from the selected record. Automatic mode selects Articles; Manual mode retains all configured routable content collections.
+- Card excerpts display at most 50 graphemes followed by `…` only when longer. The resolved source excerpt remains complete; this is the same renderer-only rule used by Insight Index cards and Featured Insights recent descriptions.
 - The design is an equal-card related-posts grid, not the existing Featured Insights featured/recent arrangement.
 - The overview CTA is independently optional and uses the shared Content-or-URL Button contract.

@@ -372,7 +372,7 @@ Customer-owned Payload configurations can import `ctaFields` and `ctaStyleField`
 - Proof Metrics Trinity's container is a grid so its existing section-space-l gap separates the Intro, metrics and callout rather than being ignored by block layout.
 - Shared HD Engineering topic overlays use positive `--space-xs` inline and bottom insets inside their image. The existing mobile flow layout, blur, white text and manual interaction behavior remain unchanged.
 - Roadmap top-level description checklists have no outer inline indentation, aligning their checkmarks with the preceding paragraph. Nested list indentation and other sections are unchanged.
-- Featured Insights Allentown renders at most 50 graphemes from each recent description, followed by `…` only when more text exists. Shorter and exactly 50-character descriptions remain unchanged. The featured description and source excerpts are not truncated; recent descriptions wrap normally rather than applying a viewport-dependent two-line clamp.
+- Featured Insights Allentown recent descriptions, Insight Index Allentown excerpts and Related Content Allentown excerpts use the same 50-grapheme display cap, followed by `…` only when more text exists. Shorter and exactly 50-character excerpts remain unchanged. The featured description and source excerpts are not truncated; Insight Index search retains the full excerpt. Recent descriptions wrap normally rather than applying a viewport-dependent two-line clamp.
 
 ## Checklist streamer
 
