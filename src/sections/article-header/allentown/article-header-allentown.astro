@@ -3,6 +3,7 @@ import { normalizeSectionContentWidth } from '../../../shared/section-width'
 import '../../../styles/wireframe-tokens.css'
 import { faChevronRight } from '@fortawesome/sharp-solid-svg-icons'
 import ContentHeroMedia, { type ContentHeroMediaContent } from '../../../components/content-hero-media/allentown/content-hero-media-allentown.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import type { SectionIntro as SectionIntroContent } from '../../../shared/content.js'
 import { isSafeWebUrl } from '../../../urls.js'
@@ -56,7 +57,7 @@ const [chevronWidth, chevronHeight, , , chevronPath] = faChevronRight.icon
         </SectionIntro>
       </header>
       <figure class="article-header-allentown__media">
-        <ContentHeroMedia media={heroMedia} title={intro.heading} playLabel={playLabel} loading={mediaLoading} />
+        <ContentHeroMedia media={heroMedia} title={intro.heading} playLabel={playLabel} loading={mediaLoading} sizes={mediaSizeHints.half} />
       </figure>
     </div>
   </div>
