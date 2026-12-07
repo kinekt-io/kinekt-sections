@@ -8,6 +8,7 @@ import { faChevronRight } from '@fortawesome/sharp-solid-svg-icons'
 import { ctaIconPaths, isCtaIcon } from '../../../shared/cta-icons.js'
 import type { Media, SectionIntro as SectionIntroContent } from '../../../shared/content.js'
 import { articleTypeLabel } from '../../../shared/article-type.js'
+import { truncateCardExcerpt } from '../../../shared/card-excerpt.js'
 import { mediaSizeHints, mediaSizes, mediaSrcset } from '../../../shared/media.js'
 
 type Theme = 'light' | 'semi-light' | 'semi-dark' | 'dark'
@@ -64,7 +65,7 @@ const featuredKindIcon = featured && kindIconOf(featured)
           return <li class="featured-insights-allentown__recent-list-item"><article class="featured-insights-allentown__recent-article">
             {kindLabelValue && <p class="featured-insights-allentown__kind">{kindIcon && <svg class="featured-insights-allentown__kind-icon" aria-hidden="true" focusable="false" viewBox={kindIcon.viewBox} fill="currentColor"><path d={kindIcon.path} /></svg>}<span class="featured-insights-allentown__kind-label">{kindLabelValue}</span></p>}
             <h3 class="featured-insights-allentown__recent-title">{insight.title}</h3>
-            {insight.excerpt && <p class="featured-insights-allentown__recent-description">{insight.excerpt}</p>}
+            {insight.excerpt && <p class="featured-insights-allentown__recent-description">{truncateCardExcerpt(insight.excerpt)}</p>}
             <Button class="featured-insights-allentown__link" href={insight.href} label="Read more" style="clear"><svg aria-hidden="true" width="1em" height="1em" viewBox={`0 0 ${faChevronRight.icon[0]} ${faChevronRight.icon[1]}`} fill="currentColor"><path d={faChevronRight.icon[4] as string} /></svg></Button>
           </article></li>
         })}</ol>
@@ -203,7 +204,6 @@ const featuredKindIcon = featured && kindIconOf(featured)
   .featured-insights-allentown :is(.featured-insights-allentown__featured-description, .featured-insights-allentown__recent-description) { color: var(--kiw--featured-insights-allentown-recent-description-color); }
   .featured-insights-allentown .featured-insights-allentown__featured-title { font-size: var(--kiw--section-heading-4-size); }
   .featured-insights-allentown .featured-insights-allentown__recent-description { font-size: var(--kiw--section-text-m-size); }
-  .featured-insights-allentown .featured-insights-allentown__recent-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   .featured-insights-allentown .featured-insights-allentown__recent-list-item { padding-block: var(--kiw--featured-insights-allentown-recent-space); border-bottom: var(--kiw--featured-insights-allentown-border-width) solid var(--kiw--featured-insights-allentown-line-color); }
   .featured-insights-allentown .featured-insights-allentown__recent-list-item:first-child { padding-top: 0; }
   .featured-insights-allentown .featured-insights-allentown__recent-list-item:last-child { border-bottom: 0; }
