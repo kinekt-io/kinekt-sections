@@ -3,10 +3,11 @@ import type { MediaSource } from './content.js'
 type ResponsiveMedia = { sources?: MediaSource[]; sizes?: unknown }
 
 /**
- * Layout hints for the `sizes` attribute. Each describes the widest rendered
- * slot at the fixed 90rem desktop content cap; narrower viewports scale with
- * the viewport. A hint only has to be an upper bound: an overestimate costs
- * bytes, an underestimate costs sharpness.
+ * Layout hints for the `sizes` attribute, measured from rendered slots at
+ * 390–1920px viewports. Slots grow with the viewport until the 90rem content
+ * cap, which section gutters delay to roughly 105–110rem. A hint only has to
+ * be an upper bound: an overestimate costs bytes, an underestimate costs
+ * sharpness.
  */
 export const mediaSizeHints = {
   /** Full-bleed or full-width media. */
@@ -14,9 +15,9 @@ export const mediaSizeHints = {
   /** Media spanning the content container. */
   content: '(min-width: 90rem) 1440px, 100vw',
   /** Media beside text in a two-column layout. */
-  half: '(min-width: 90rem) 720px, (min-width: 50rem) 50vw, 100vw',
+  half: '(min-width: 108rem) 720px, (min-width: 50rem) 43vw, 100vw',
   /** Cards in a grid of three or more columns. */
-  third: '(min-width: 90rem) 480px, (min-width: 50rem) 34vw, 100vw',
+  third: '(min-width: 105rem) 440px, (min-width: 50rem) 28vw, 100vw',
 } as const
 
 export const mediaSrcset = (media: ResponsiveMedia | null | undefined): string | undefined =>
