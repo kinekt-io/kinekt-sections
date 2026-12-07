@@ -1,6 +1,7 @@
 ---
 import { faPlay } from '@fortawesome/sharp-solid-svg-icons'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import type { Media } from '../../../shared/content.js'
 import { isSafeWebUrl } from '../../../urls.js'
 
@@ -27,10 +28,12 @@ interface Props {
   /** Accessible name of the play button on uploaded video (runtimeProps.playback). */
   playLabel?: string
   loading?: 'eager' | 'lazy'
+  /** Rendered-width hint for the image's `sizes`; the Case and Article headers lay it out at different widths. */
+  sizes?: string
   class?: string
 }
 
-const { media, title, playLabel = 'Play video', loading = 'eager', class: className } = Astro.props
+const { media, title, playLabel = 'Play video', loading = 'eager', sizes = mediaSizeHints.content, class: className } = Astro.props
 const isMedia = (value: unknown): value is Media => typeof value === 'object' && value !== null && typeof (value as Media).url === 'string' && isSafeWebUrl((value as Media).url)
 const sourceType = media?.sourceType
 const image = sourceType === 'image' && isMedia(media.image) ? media.image : undefined
@@ -42,7 +45,7 @@ const classes = ['content-hero-media-allentown', sourceType && `content-hero-med
 ---
 {(image || video || externalVideoUrl) && (
   <div class={classes} data-kinekt-hero-media>
-    {image && <KinektMedia media={image} class="content-hero-media-allentown__picture" imageClass="content-hero-media-allentown__image" loading={loading} fetchpriority="high" />}
+    {image && <KinektMedia sizes={sizes} media={image} class="content-hero-media-allentown__picture" imageClass="content-hero-media-allentown__image" loading={loading} fetchpriority="high" />}
     {video && (
       <>
         <video class="content-hero-media-allentown__video" controls playsinline preload="metadata" poster={poster?.url} data-kinekt-hero-media-video><source src={video.url} /></video>

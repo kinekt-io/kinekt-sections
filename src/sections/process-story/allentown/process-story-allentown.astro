@@ -3,6 +3,7 @@ import '../../../styles/wireframe-tokens.css'
 import CtaAction from '../../../shared/cta-action-allentown.astro'
 import ProcessItem, { type ProcessItemContent } from '../../../components/process-item/allentown/process-item-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import { ctaGroupActions, type CtaGroup, type Media, type RichText, type SectionIntro as SectionIntroContent } from '../../../shared/content.js'
 import { richTextToHtml } from '../../../shared/rich-text.js'
@@ -57,8 +58,8 @@ const classes = ['process-story-allentown', hasVisual && 'process-story-allentow
     <div class="process-story-allentown__content">
       {hasVideoEmbed ? (
         <div class="process-story-allentown__video-embed" data-kinekt-video-embed set:html={videoEmbedHtml} />
-      ) : hasMedia && image && <KinektMedia media={image} class="process-story-allentown__media" imageClass="process-story-allentown__image" loading={mediaLoading} />}
-      {hasVideoEmbed && hasMedia && image && <noscript><KinektMedia media={image} class="process-story-allentown__media" imageClass="process-story-allentown__image" loading={mediaLoading} /></noscript>}
+      ) : hasMedia && image && <KinektMedia sizes={mediaSizeHints.half} media={image} class="process-story-allentown__media" imageClass="process-story-allentown__image" loading={mediaLoading} />}
+      {hasVideoEmbed && hasMedia && image && <noscript><KinektMedia sizes={mediaSizeHints.half} media={image} class="process-story-allentown__media" imageClass="process-story-allentown__image" loading={mediaLoading} /></noscript>}
       {(visibleItems.length > 0 || listActions.length > 0) && (
         <div class="process-story-allentown__list-column">
           {visibleItems.length > 0 && (

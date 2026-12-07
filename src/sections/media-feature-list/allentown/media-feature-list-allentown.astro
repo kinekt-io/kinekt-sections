@@ -2,6 +2,7 @@
 import '../../../styles/wireframe-tokens.css'
 import Label from '../../../atoms/label/allentown/label-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import type { MediaFeatureListContent } from './media-feature-list-allentown.types.js'
 
@@ -22,7 +23,7 @@ const { theme, direction, intro, label, media, mediaAspectRatio = '5:4', feature
     </header>
 
     <div class="media-feature-list__body">
-      {media && <KinektMedia media={media} class="media-feature-list__media" imageClass="media-feature-list__image" loading={mediaLoading} />}
+      {media && <KinektMedia sizes={mediaSizeHints.half} media={media} class="media-feature-list__media" imageClass="media-feature-list__image" loading={mediaLoading} />}
       <ul class="media-feature-list__features">
         {features.map((feature) => (
           <li class="media-feature-list__feature">

@@ -7,6 +7,7 @@ import Label from "../../../atoms/label/allentown/label-allentown.astro";
 import { ctaGroupActions } from "../../../shared/content.js";
 import { ctaIconPaths, isCtaIcon } from "../../../shared/cta-icons.js";
 import { richTextToHtml } from "../../../shared/rich-text.js";
+import { mediaSizes, mediaSrcset } from "../../../shared/media.js";
 
 const {
   id,
@@ -29,6 +30,8 @@ const ctaIcon = (value: unknown) => (isCtaIcon(value) ? ctaIconPaths(value) : un
 const cardReadMoreLinkIcon = ctaIcon(cardReadMoreIcon) ?? ctaIconPaths("chevron-right")!;
 const previousIcon = ctaIconPaths("chevron-left")!;
 const nextIcon = ctaIconPaths("chevron-right")!;
+// Beside the slide details from 50rem: measured at 42% of the viewport, capped at 742px.
+const imageSizes = "(min-width: 110rem) 760px, (min-width: 50rem) 44vw, 100vw";
 const quoteText = (value: string): string => {
   const text = value.trim();
   const wrapped = (text.startsWith("“") && text.endsWith("”"))
@@ -141,6 +144,7 @@ const quoteText = (value: string): string => {
                     <div class="case-studies-allentown__carousel-slide-content">
                       {item.image?.url && (
                         <picture class="case-studies-allentown__image">
+                          {item.image.sources?.length && <source type="image/avif" srcset={mediaSrcset(item.image)} sizes={mediaSizes(item.image, imageSizes, "eager")} />}
                           <img
                             src={item.image.url}
                             alt={item.image.alt ?? ""}

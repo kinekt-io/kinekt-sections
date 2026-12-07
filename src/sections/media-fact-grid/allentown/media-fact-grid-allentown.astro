@@ -2,6 +2,7 @@
 import '../../../styles/wireframe-tokens.css'
 import FactCard from '../../../components/fact-card/allentown/fact-card-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import type { Media, RichText, SectionIntro as SectionIntroContent } from '../../../shared/content.js'
 import type { BetaTheme } from '../../../shared/payload.js'
@@ -35,7 +36,7 @@ const hasMedia = Boolean(media && typeof media === 'object' && typeof media.url 
       <header class="media-fact-grid-allentown__intro">
         <SectionIntro intro={introContent} headingLevel={headingLevel} accentStyle="heading" />
       </header>
-      {hasMedia && media && <KinektMedia media={media} class="media-fact-grid-allentown__media" imageClass="media-fact-grid-allentown__image" loading={mediaLoading} />}
+      {hasMedia && media && <KinektMedia sizes={mediaSizeHints.half} media={media} class="media-fact-grid-allentown__media" imageClass="media-fact-grid-allentown__image" loading={mediaLoading} />}
     </div>
 
     <ul class="media-fact-grid-allentown__facts">

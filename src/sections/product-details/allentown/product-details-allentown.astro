@@ -2,6 +2,7 @@
 import '../../../styles/wireframe-tokens.css'
 import ProductDetailItem, { type ProductDetailItemContent } from '../../../components/product-detail-item/allentown/product-detail-item-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import SubtitleFlightPath from '../../../primitives/subtitle-flight-path/subtitle-flight-path.astro'
 import type { Media, RichText, SectionIntro as SectionIntroContent } from '../../../shared/content.js'
@@ -37,7 +38,7 @@ const visibleItems = items.filter((item) => typeof item?.title === 'string' && i
       <header class="product-details-allentown__intro">
         <SectionIntro intro={introContent} headingLevel={headingLevel} accentStyle="heading" />
       </header>
-      {hasMedia && image && <KinektMedia media={image} class="product-details-allentown__media" imageClass="product-details-allentown__image" loading={mediaLoading} />}
+      {hasMedia && image && <KinektMedia sizes={mediaSizeHints.half} media={image} class="product-details-allentown__media" imageClass="product-details-allentown__image" loading={mediaLoading} />}
     </div>
 
     <div class="product-details-allentown__details">

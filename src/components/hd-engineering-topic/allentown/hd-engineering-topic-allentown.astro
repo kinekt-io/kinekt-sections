@@ -1,6 +1,7 @@
 ---
 import ResultItem from '../../result-item/allentown/result-item-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SubtitleFlightPath from '../../../primitives/subtitle-flight-path/subtitle-flight-path.astro'
 import type { Media, RichText } from '../../../shared/content.js'
 import { ctaIconPaths } from '../../../shared/cta-icons.js'
@@ -37,7 +38,7 @@ const hasMedia = Boolean(topic.media && typeof topic.media.url === 'string' && t
 const plus = ctaIconPaths('plus')
 ---
 <div class={classes} data-hd-engineering-topic>
-  {hasMedia && <KinektMedia media={topic.media} class="hd-engineering-topic-allentown__media" imageClass="hd-engineering-topic-allentown__image" loading={mediaLoading} fetchpriority={mediaFetchpriority} />}
+  {hasMedia && <KinektMedia sizes={mediaSizeHints.half} media={topic.media} class="hd-engineering-topic-allentown__media" imageClass="hd-engineering-topic-allentown__image" loading={mediaLoading} fetchpriority={mediaFetchpriority} />}
   <div class="hd-engineering-topic-allentown__card">
     <div class="hd-engineering-topic-allentown__details" id={`${id}-details`} data-hd-engineering-topic-details>
       <SubtitleFlightPath text={topic.title} as={titleAs} class="hd-engineering-topic-allentown__title" />

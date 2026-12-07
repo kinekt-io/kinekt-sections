@@ -3,6 +3,7 @@ import '../../../styles/wireframe-tokens.css'
 import Callout from '../../../components/callout/allentown/callout-allentown.astro'
 import ResultItem from '../../../components/result-item/allentown/result-item-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import { ctaGroupActions, type Cta, type CtaGroup, type Media, type SectionIntro as SectionIntroContent, type SectionTheme } from '../../../shared/content.js'
 
@@ -50,7 +51,7 @@ const calloutContent = callout?.intro?.heading?.trim()
       </ul>
     </div>
 
-    {media && <KinektMedia class="proof-metrics-allentown__media" imageClass="proof-metrics-allentown__image" media={media} />}
+    {media && <KinektMedia sizes={mediaSizeHints.content} class="proof-metrics-allentown__media" imageClass="proof-metrics-allentown__image" media={media} />}
 
     {calloutContent && <Callout class="proof-metrics-allentown__callout" callout={calloutContent} />}
   </div>

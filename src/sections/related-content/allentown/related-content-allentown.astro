@@ -3,6 +3,7 @@ import '../../../styles/wireframe-tokens.css'
 import Label from '../../../atoms/label/allentown/label-allentown.astro'
 import Button from '../../../controls/button/allentown/button-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import type { Cta, CtaIcon, Media, SectionIntro as SectionIntroContent } from '../../../shared/content.js'
 import { ctaIconPaths, isCtaIcon } from '../../../shared/cta-icons.js'
@@ -49,7 +50,7 @@ const kindIcon = (kind?: string) => (kind ? kindIcons[kind.trim().toLowerCase()]
       {relatedItems.map((item) => {
         const media = itemMedia(item)
         return <li class="related-content-allentown__item"><article class="related-content-allentown__card">
-          {media && <a class="related-content-allentown__media-link" href={item.href} aria-label={`Read ${item.title}`}><KinektMedia media={media} class="related-content-allentown__media" imageClass="related-content-allentown__image" loading={mediaLoading} /></a>}
+          {media && <a class="related-content-allentown__media-link" href={item.href} aria-label={`Read ${item.title}`}><KinektMedia sizes={mediaSizeHints.third} media={media} class="related-content-allentown__media" imageClass="related-content-allentown__image" loading={mediaLoading} /></a>}
           <div class="related-content-allentown__body">
             <div class="related-content-allentown__copy">
               <div class="related-content-allentown__heading-group">

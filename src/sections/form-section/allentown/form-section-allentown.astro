@@ -4,6 +4,7 @@ import FormEmbed from '../../../components/form-embed/allentown/form-embed-allen
 import ContactIcon from '../../../primitives/contact-icon/contact-icon.astro'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import type { FormModalPresentation, Media, SectionIntro as SectionIntroContent } from '../../../shared/content.js'
+import { mediaSizeHints, mediaSizes, mediaSrcset } from '../../../shared/media.js'
 
 type Theme = 'light' | 'semi-light' | 'semi-dark' | 'dark'
 type ImagePosition = 'left' | 'right'
@@ -43,7 +44,7 @@ const methods = contactMethods.filter((method) => method.label && method.href)
       </address>}
     </div>
     {image && <picture class="form-section-allentown__media">
-      {image.sources?.length && <source type="image/avif" srcset={image.sources.map((source) => `${source.url} ${source.width}w`).join(', ')} sizes={image.sizes} />}
+      {image.sources?.length && <source type="image/avif" srcset={mediaSrcset(image)} sizes={mediaSizes(image, mediaSizeHints.half)} />}
       <img src={image.url} alt={image.alt} width={image.width} height={image.height} data-fallback-url={image.fallbackUrl} loading="lazy" decoding="async" />
     </picture>}
   </div>

@@ -2,6 +2,7 @@
 import '../../../styles/wireframe-tokens.css'
 import ResultItem from '../../../components/result-item/allentown/result-item-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import type { MediaMetricsAllentownContent } from './media-metrics-allentown.types.js'
 
@@ -29,7 +30,7 @@ const { theme, intro, metrics, media, mediaAspectRatio = '5:4', headingLevel = '
         ))}
       </ul>
 
-      {media && <KinektMedia class="media-metrics-allentown__media" imageClass="media-metrics-allentown__image" media={media} />}
+      {media && <KinektMedia sizes={mediaSizeHints.half} class="media-metrics-allentown__media" imageClass="media-metrics-allentown__image" media={media} />}
     </div>
   </div>
 </section>

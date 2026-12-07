@@ -27,7 +27,7 @@ const descriptionHtml = typeof card.description === 'string'
 ---
 
 <article class={classes}>
-  <KinektMedia class="output-card-allentown__media" imageClass="output-card-allentown__image" media={card.image} loading={mediaLoading} />
+  <KinektMedia sizes={"(min-width: 50rem) 150px, 30vw"} class="output-card-allentown__media" imageClass="output-card-allentown__image" media={card.image} loading={mediaLoading} />
   <div class="output-card-allentown__content">
     <Heading class="output-card-allentown__title">{card.title}</Heading>
     <div class="output-card-allentown__description" set:html={descriptionHtml} />

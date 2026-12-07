@@ -4,6 +4,7 @@ import { faChevronDown, faChevronLeft, faChevronRight, faMagnifyingGlass, faXmar
 import Label from '../../../atoms/label/allentown/label-allentown.astro'
 import Button from '../../../controls/button/allentown/button-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import type { Media, SectionTheme } from '../../../shared/content.js'
 import { ctaIconPaths } from '../../../shared/cta-icons.js'
 import { articleTypeLabel } from '../../../shared/article-type.js'
@@ -254,7 +255,7 @@ const clientLabels = { removeFilter: labels.removeFilter, page: labels.page, res
                 data-insight-index-text={`${record.title} ${record.excerpt}`.toLowerCase()}
               >
                 <article class="insight-index-allentown__card">
-                  {record.media && <KinektMedia media={record.media} class="insight-index-allentown__media" imageClass="insight-index-allentown__image" loading={mediaLoading} />}
+                  {record.media && <KinektMedia sizes={mediaSizeHints.half} media={record.media} class="insight-index-allentown__media" imageClass="insight-index-allentown__image" loading={mediaLoading} />}
                   <div class="insight-index-allentown__entry">
                     <div class="insight-index-allentown__meta">
                       <div class="insight-index-allentown__heading-group">
