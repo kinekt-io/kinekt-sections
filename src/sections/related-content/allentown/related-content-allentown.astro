@@ -7,6 +7,7 @@ import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import type { Cta, CtaIcon, Media, SectionIntro as SectionIntroContent } from '../../../shared/content.js'
 import { ctaIconPaths, isCtaIcon } from '../../../shared/cta-icons.js'
 import { articleTypeLabel } from '../../../shared/article-type.js'
+import { truncateCardExcerpt } from '../../../shared/card-excerpt.js'
 import { isSafeCtaHref, isSafeWebUrl } from '../../../urls.js'
 
 type Theme = 'light' | 'semi-light' | 'semi-dark' | 'dark'
@@ -58,7 +59,7 @@ const kindIcon = (kind?: string) => (kind ? kindIcons[kind.trim().toLowerCase()]
                 })()}
                 <CardHeading class="related-content-allentown__title"><a href={item.href}>{item.title}</a></CardHeading>
               </div>
-              {item.excerpt && <p class="related-content-allentown__excerpt">{item.excerpt}</p>}
+              {item.excerpt && <p class="related-content-allentown__excerpt">{truncateCardExcerpt(item.excerpt)}</p>}
             </div>
             <Button class="related-content-allentown__link" href={item.href} label={readMoreLabel} style="clear"><span class="related-content-allentown__visually-hidden">: {item.title}</span>{linkIcon && <svg data-kinekt-cta-icon aria-hidden="true" width="1em" height="1em" viewBox={linkIcon.viewBox} fill="currentColor"><path d={linkIcon.path} /></svg>}</Button>
           </div>
