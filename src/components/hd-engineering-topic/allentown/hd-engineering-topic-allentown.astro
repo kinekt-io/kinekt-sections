@@ -22,20 +22,22 @@ interface Props {
   id: string
   /** Localised label of the control that reveals the topic details. */
   moreInformationLabel?: string
+  /** Localised label of the same control while the details are shown. */
+  hideInformationLabel?: string
   titleAs?: 'p' | 'h3' | 'h4'
   mediaLoading?: 'eager' | 'lazy'
   mediaFetchpriority?: 'high' | 'low' | 'auto'
   class?: string
 }
 
-const { topic, id, moreInformationLabel = 'More information', titleAs = 'h3', mediaLoading = 'lazy', mediaFetchpriority, class: className } = Astro.props
+const { topic, id, moreInformationLabel = 'More information', hideInformationLabel = 'Hide information', titleAs = 'h3', mediaLoading = 'lazy', mediaFetchpriority, class: className } = Astro.props
 const classes = ['hd-engineering-topic-allentown', className].filter(Boolean).join(' ')
 const descriptionHtml = typeof topic.description === 'string'
   ? richTextToHtml(topic.description, 'hd engineering topic description')
   : topic.description.html
 const labels = topic.labels ?? []
 const hasMedia = Boolean(topic.media && typeof topic.media.url === 'string' && topic.media.url !== '')
-const plus = ctaIconPaths('plus')
+const chevron = ctaIconPaths('chevron-up')
 ---
 <div class={classes} data-hd-engineering-topic>
   {hasMedia && <KinektMedia sizes={mediaSizeHints.half} media={topic.media} class="hd-engineering-topic-allentown__media" imageClass="hd-engineering-topic-allentown__image" loading={mediaLoading} fetchpriority={mediaFetchpriority} />}
@@ -52,13 +54,13 @@ const plus = ctaIconPaths('plus')
       </div>
     </div>
     <!-- Progressive enhancement: the details are readable without JavaScript; the section script reveals this toggle and collapses them. -->
-    <button class="button button--clear hd-engineering-topic-allentown__toggle" type="button" aria-expanded="true" aria-controls={`${id}-details`} data-hd-engineering-topic-toggle hidden>{moreInformationLabel}{plus && <svg data-kinekt-cta-icon aria-hidden="true" width="1em" height="1em" viewBox={plus.viewBox} fill="currentColor"><path d={plus.path} /></svg>}</button>
+    <button class="button button--clear hd-engineering-topic-allentown__toggle" type="button" aria-expanded="true" aria-controls={`${id}-details`} data-hd-engineering-topic-toggle hidden><span class="hd-engineering-topic-allentown__toggle-label" data-hd-engineering-topic-toggle-label="more">{moreInformationLabel}</span><span class="hd-engineering-topic-allentown__toggle-label" data-hd-engineering-topic-toggle-label="hide">{hideInformationLabel}</span>{chevron && <svg data-kinekt-cta-icon aria-hidden="true" width="1em" height="1em" viewBox={chevron.viewBox} fill="currentColor"><path d={chevron.path} /></svg>}</button>
   </div>
 </div>
 <style is:global>
   /* Figma "Frame 44827" (5240:412598): a 576 × 720 (4:5) image with a "Content Item Description" card.
      The owner-reviewed overlay is inset by space-xs at both inline edges and the block end. Collapsed it holds a clear-alt
-     "More information +" Button; expanded it shows a flight-path title, topic copy, divider and up to two titled labels. */
+     "More information" Button with a chevron ("Hide information" while expanded); expanded it shows a flight-path title, topic copy, divider and up to two titled labels. */
   :where(.hd-engineering-topic-allentown) {
     --kiw--hd-engineering-topic-allentown-media-ratio: 4 / 5;
     --kiw--hd-engineering-topic-allentown-media-background: var(--kinekt-component-surface, transparent);
@@ -100,7 +102,10 @@ const plus = ctaIconPaths('plus')
   }
   .hd-engineering-topic-allentown .hd-engineering-topic-allentown__toggle { justify-self: start; color: var(--kiw--hd-engineering-topic-allentown-card-ink); font-family: inherit; }
   .hd-engineering-topic-allentown .hd-engineering-topic-allentown__toggle:focus-visible { outline: calc(var(--border-width) * 2) solid var(--kinekt-component-accent, currentColor); outline-offset: var(--space-xxs); }
-  .hd-engineering-topic-allentown .hd-engineering-topic-allentown__toggle[aria-expanded='true'] > svg { transform: rotate(45deg); }
+  /* The label names the action: More information while minimised, Hide information while shown; the chevron points the way the card moves. */
+  .hd-engineering-topic-allentown .hd-engineering-topic-allentown__toggle[aria-expanded='true'] > [data-hd-engineering-topic-toggle-label='more'],
+  .hd-engineering-topic-allentown .hd-engineering-topic-allentown__toggle:not([aria-expanded='true']) > [data-hd-engineering-topic-toggle-label='hide'] { display: none; }
+  .hd-engineering-topic-allentown .hd-engineering-topic-allentown__toggle[aria-expanded='true'] > svg { transform: rotate(180deg); }
   /* Collapsed (enhanced) state: only the toggle shows, as in the Figma frame. */
   .hd-engineering-topic-allentown .hd-engineering-topic-allentown__details[hidden] { display: none; }
 
@@ -109,8 +114,7 @@ const plus = ctaIconPaths('plus')
     .hd-engineering-topic-allentown .hd-engineering-topic-allentown__media + .hd-engineering-topic-allentown__card { position: absolute; inset-inline: var(--kiw--hd-engineering-topic-allentown-card-inset); inset-block-end: var(--kiw--hd-engineering-topic-allentown-card-inset); }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .hd-engineering-topic-allentown .hd-engineering-topic-allentown__toggle > svg { transition: transform 200ms ease-out; }
-    .hd-engineering-topic-allentown .hd-engineering-topic-allentown__details:not([hidden]) { animation: hd-engineering-topic-allentown-reveal 240ms ease-out; }
+    /* The section script animates the details' height and opacity. */
+    .hd-engineering-topic-allentown .hd-engineering-topic-allentown__toggle > svg { transition: transform 280ms ease-out; }
   }
-  @keyframes hd-engineering-topic-allentown-reveal { from { opacity: 0; transform: translateY(var(--space-xxs)); } to { opacity: 1; transform: none; } }
 </style>
