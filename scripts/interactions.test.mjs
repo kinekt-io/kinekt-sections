@@ -80,3 +80,48 @@ test('search grid keeps a client-side fallback when Pagefind is unavailable', { 
   assert.equal(items[1].hidden, false)
   assert.equal(window.document.querySelector('[data-kinekt-search-status]').textContent, '1 result')
 })
+
+test('scrollspy marks the section link last scrolled past its navigation', { concurrency: false }, () => {
+  const window = installDom(`
+    <nav data-kinekt-scrollspy>
+      <a href="#one" aria-current="true">One</a>
+      <a href="#two">Two</a>
+      <a href="#three">Three</a>
+    </nav>
+    <div id="one"></div><div id="two"></div><div id="three"></div>
+  `)
+  const listeners = []
+  Object.assign(globalThis, {
+    window: {
+      addEventListener: (type, listener) => listeners.push({ type, listener }),
+      matchMedia: () => ({ matches: true }),
+    },
+    requestAnimationFrame: (callback) => { callback(); return 0 },
+  })
+  const document = window.document
+  const nav = document.querySelector('nav')
+  const tops = { one: 120, two: 700, three: 1300 }
+  const box = (top, height = 40) => ({ top, bottom: top + height, left: 0, right: 0 })
+  nav.getClientRects = () => [box(0)]
+  nav.getBoundingClientRect = () => box(0, 60)
+  for (const id of Object.keys(tops)) document.getElementById(id).getBoundingClientRect = () => box(tops[id], 500)
+  const scrollTo = (offset) => {
+    for (const id of Object.keys(tops)) tops[id] -= offset
+    listeners.filter(({ type }) => type === 'scroll').forEach(({ listener }) => listener())
+  }
+  const current = () => Array.from(nav.querySelectorAll('a[aria-current="true"]'), (link) => link.textContent)
+
+  initializeKinektInteractions()
+  assert.deepEqual(current(), ['One'])
+
+  scrollTo(650)
+  assert.deepEqual(current(), ['Two'])
+
+  scrollTo(600)
+  assert.deepEqual(current(), ['Three'])
+
+  scrollTo(-1000)
+  assert.deepEqual(current(), ['One'])
+  delete globalThis.window
+  delete globalThis.requestAnimationFrame
+})

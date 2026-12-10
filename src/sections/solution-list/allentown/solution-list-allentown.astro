@@ -23,7 +23,7 @@ const action = (value: any) => value?.cta ?? value
 <section class="beta-solution-list-allentown" id={id} data-kinekt-section data-kinekt-content-width={Astro.props.contentWidth ?? 'standard'} data-kinekt-theme={theme}>
   <div class="beta-solution-list-allentown__container">
     <header class="beta-solution-list-allentown__intro"><SectionIntro intro={intro} headingLevel={headingLevel} /></header>
-    <nav class="beta-solution-list-allentown__toc" aria-label="Solutions in this section"><ul>{toc.map((item: any, index: number) => <li><a href={`#${item.id}`} aria-current={index === 0 ? 'true' : undefined}>{item.label}</a></li>)}</ul></nav>
+    <nav class="beta-solution-list-allentown__toc" aria-label="Solutions in this section" data-kinekt-scrollspy><ul>{toc.map((item: any, index: number) => <li><a href={`#${item.id}`} aria-current={index === 0 ? 'true' : undefined}>{item.label}</a></li>)}</ul></nav>
     <ul class="beta-solution-list-allentown__items">
       {items.map((item: any, index: number) => (
         <li id={toc[index].id}><article>
@@ -49,6 +49,10 @@ const action = (value: any) => value?.cta ?? value
     {callout && <Callout class="beta-solution-list-allentown__callout" callout={callout} size="medium" />}
   </div>
 </section>
+<script>
+  import { initializeKinektInteractions } from '../../../shared/interactions'
+  initializeKinektInteractions()
+</script>
 <style is:global>
   :where(.beta-solution-list-allentown) { box-sizing: border-box; padding-block: var(--kinekt-component-block-space); color: var(--kinekt-component-ink); background: var(--kinekt-component-canvas); font-family: var(--kinekt-component-font); font-size: var(--kiw--section-text-m-size); font-weight: var(--kiw--section-text-font-weight); line-height: var(--kiw--section-text-line-height); letter-spacing: var(--kiw--section-text-letter-spacing); } :where(.beta-solution-list-allentown) *, :where(.beta-solution-list-allentown) *::before, :where(.beta-solution-list-allentown) *::after { box-sizing: border-box; }
   :where(.beta-solution-list-allentown) { --kinekt-component-heading-1-size: var(--kinekt-section-heading-1-size, var(--kiw--section-heading-1-size)); --kinekt-component-heading-2-size: var(--kinekt-section-heading-2-size, var(--kiw--section-heading-2-size)); --kinekt-component-heading-3-size: var(--kinekt-section-heading-3-size, var(--kiw--section-heading-3-size)); --kinekt-component-text-xs-size: var(--kinekt-section-text-xs-size, var(--kiw--section-text-xs-size)); --kinekt-component-text-s-size: var(--kinekt-section-text-s-size, var(--kiw--section-text-s-size)); --kinekt-component-text-l-size: var(--kinekt-section-text-l-size, var(--kiw--section-text-l-size)); }
