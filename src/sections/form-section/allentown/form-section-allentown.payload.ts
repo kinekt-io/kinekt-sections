@@ -1,10 +1,11 @@
-import type { Block, CollectionSlug } from 'payload'
+import type { Block, CollectionSlug, RelationshipFieldSingleValidation, SingleRelationshipField } from 'payload'
 import { richTextToHtml } from '../../../shared/rich-text.js'
 import {
   mediaToProps,
-  formModalPresentationToProps,
+  ctaToProps,
   formToProps,
   optionalText,
+  optionalSharpSolidIcon,
   requireObject,
   requireSharpSolidIcon,
   requireText,
@@ -14,16 +15,20 @@ import {
 import {
   contactMethodFields,
   isActionableHref,
-  formModalPresentationFields,
+  ctaFields,
+  ctaStyleField,
+  ctaIconField,
   formReferenceField,
   sectionContentWidthField,
   sectionIntroFields,
 } from '../../../shared/payload-fields.js'
 import { normalizeSectionContentWidth } from '../../../shared/section-width.js'
+import { isCtaStyle } from '../../../shared/content.js'
 import type {
   BetaFormSectionAllentownContent,
   ContactMethod,
   FormSectionImageAspectRatio,
+  FormSectionAction,
   PayloadBetaFormSectionAllentownDocument,
 } from './form-section-allentown.contract.js'
 
@@ -31,12 +36,20 @@ import type {
 export interface CreateBetaFormSectionAllentownBlockOptions {
   mediaCollection?: CollectionSlug
   formCollection?: CollectionSlug
+  targetCollections?: CollectionSlug[]
 }
 
 export function createBetaFormSectionAllentownBlock({
   mediaCollection = 'media',
   formCollection = 'embeds',
+  targetCollections = ['pages'],
 }: CreateBetaFormSectionAllentownBlockOptions = {}): Block {
+  const requiredForm = formReferenceField('form', formCollection, true, true) as SingleRelationshipField & { hasMany?: false }
+  const validateForm: RelationshipFieldSingleValidation = (value, context) =>
+    context.siblingData && typeof context.siblingData === 'object'
+      && 'displayMode' in context.siblingData && context.siblingData.displayMode === 'button'
+      ? true
+      : requiredForm.validate!(value, context)
   return {
     slug: 'beta-form-section-allentown',
     interfaceName: 'BetaFormSectionAllentown',
@@ -93,16 +106,54 @@ export function createBetaFormSectionAllentownBlock({
           description: 'Desktop only. Mobile always presents media above the content.',
         },
       },
-      formReferenceField('form', formCollection, true, true),
       {
-        name: 'formPresentation',
-        type: 'group',
-        label: 'Form presentation',
+        name: 'displayMode',
+        type: 'select',
+        label: 'Display',
         localized: true,
+        required: true,
+        defaultValue: 'inline',
+        options: [
+          { label: 'Button', value: 'button' },
+          { label: 'Inline form', value: 'inline' },
+          { label: 'Form modal', value: 'modal' },
+        ],
+      },
+      {
+        ...requiredForm,
+        required: false,
         admin: {
-          description: 'Show the supplied form in a modal after an editor-configured opener is selected. Leave off to preserve the inline form.',
+          ...requiredForm.admin,
+          condition: (_, siblingData) => siblingData?.displayMode !== 'button',
         },
-        fields: formModalPresentationFields(),
+        validate: validateForm,
+      },
+      {
+        name: 'modalTrigger',
+        type: 'group',
+        label: 'Modal opener',
+        localized: true,
+        admin: { condition: (_, siblingData) => siblingData?.displayMode === 'modal' },
+        validate: (value: unknown, { siblingData }: { siblingData?: Record<string, unknown> }) =>
+          siblingData?.displayMode !== 'modal' || hasActionLabel(value) || 'Enter the modal opener label.',
+        fields: [
+          { name: 'label', type: 'text', label: 'Label' },
+          { ...ctaStyleField(), required: false },
+          ctaIconField(),
+        ],
+      },
+      {
+        name: 'cta',
+        type: 'group',
+        label: 'Button action',
+        localized: true,
+        admin: { condition: (_, siblingData) => siblingData?.displayMode === 'button' },
+        validate: (value: unknown, { siblingData }: { siblingData?: Record<string, unknown> }) =>
+          siblingData?.displayMode !== 'button' || hasActionLabel(value) || 'Enter the button label and destination.',
+        fields: [
+          { ...ctaStyleField(), required: false },
+          ...ctaFields(targetCollections, false, true, formCollection),
+        ],
       },
       {
         name: 'contactHeading',
@@ -139,7 +190,7 @@ export function betaFormSectionAllentownToProps(
   }
 
   const contactMethods = contactMethodsToProps(data.contactMethods)
-  const formPresentation = formModalPresentationToProps(data.formPresentation, 'formPresentation')
+  const action = actionToProps(data, options)
 
   return {
     contentWidth: normalizeSectionContentWidth(data.contentWidth),
@@ -152,11 +203,38 @@ export function betaFormSectionAllentownToProps(
     ...(data.image ? { image: mediaToProps(data.image, 'image', options) } : {}),
     imageAspectRatio,
     imagePosition,
-    form: formToProps(data.form, 'form'),
-    ...(formPresentation ? { formPresentation } : {}),
+    ...action,
     ...(optionalText(data.contactHeading, 'contactHeading') ? { contactHeading: optionalText(data.contactHeading, 'contactHeading') } : {}),
     ...(contactMethods ? { contactMethods } : {}),
   }
+}
+
+function hasActionLabel(value: unknown): boolean {
+  return value !== null && typeof value === 'object' && 'label' in value
+    && typeof value.label === 'string' && value.label.trim().length > 0
+}
+
+function actionToProps(data: PayloadBetaFormSectionAllentownDocument, options: PayloadAdapterOptions): FormSectionAction {
+  if (data.displayMode === 'button') {
+    return { displayMode: 'button', cta: ctaToProps(data.cta, 'cta', options) }
+  }
+  if (data.displayMode === 'inline') {
+    return { displayMode: 'inline', form: formToProps(data.form, 'form') }
+  }
+  if (data.displayMode === 'modal') {
+    const trigger = requireObject(data.modalTrigger, 'modalTrigger')
+    const icon = optionalSharpSolidIcon(trigger.icon, 'modalTrigger.icon')
+    return {
+      displayMode: 'modal',
+      form: formToProps(data.form, 'form'),
+      modalTrigger: {
+        label: requireText(trigger.label, 'modalTrigger.label'),
+        style: isCtaStyle(trigger.style) ? trigger.style : 'primary',
+        ...(icon ? { icon } : {}),
+      },
+    }
+  }
+  throw new Error('displayMode must be inline, modal or button.')
 }
 
 

@@ -247,7 +247,7 @@ export function initializeCarouselAutoplay(carousel: Element, api: Pick<ReturnTy
   media?.addEventListener('change', sync, { signal })
   const observer = typeof IntersectionObserver === 'undefined'
     ? undefined
-    : new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() }, { threshold: 1 / 3 })
+    : new IntersectionObserver(([entry]) => { visible = entry.isIntersecting && entry.intersectionRatio >= 1 / 3; sync() }, { threshold: 1 / 3 })
   observer?.observe(carousel)
   signal.addEventListener('abort', () => {
     observer?.disconnect()
