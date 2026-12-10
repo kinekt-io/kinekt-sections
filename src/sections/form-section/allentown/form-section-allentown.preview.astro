@@ -15,12 +15,13 @@ const image = {
 }
 ---
 <FormSectionAllentown
+  displayMode="button"
+  id="form-section-preview"
   theme="semi-dark"
   intro={intro}
   image={image}
   imagePosition="left"
-  form=""
-  formPresentation={{ enabled: true, label: 'Book a consultation', style: 'primary', icon: 'calendar' }}
+  cta={{ href: '#form-section-preview', label: 'Book a consultation', style: 'primary', icon: 'calendar' }}
   contactHeading="Or get in touch with us directly:"
   contactMethods={[
     { icon: 'email', label: 'advice@example.com', href: 'mailto:advice@example.com' },

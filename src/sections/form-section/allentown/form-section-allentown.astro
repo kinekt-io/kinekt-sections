@@ -3,39 +3,26 @@ import '../../../styles/wireframe-tokens.css'
 import FormEmbed from '../../../components/form-embed/allentown/form-embed-allentown.astro'
 import ContactIcon from '../../../primitives/contact-icon/contact-icon.astro'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
-import type { FormModalPresentation, Media, SectionIntro as SectionIntroContent } from '../../../shared/content.js'
+import CtaAction from '../../../shared/cta-action-allentown.astro'
+import type { BetaFormSectionAllentownContent } from './form-section-allentown.contract.js'
 import { mediaSizeHints, mediaSizes, mediaSrcset } from '../../../shared/media.js'
 
-type Theme = 'light' | 'semi-light' | 'semi-dark' | 'dark'
-type ImagePosition = 'left' | 'right'
-interface ContactMethod {
-  icon?: string
-  label: string
-  href: string
-}
-interface Props {
-  contentWidth?: import('../../../shared/section-width.js').SectionContentWidth
+type Props = BetaFormSectionAllentownContent & {
   id?: string
-  theme?: Theme
-  intro: SectionIntroContent
-  image?: Media
-  imageAspectRatio?: '1:1' | '16:9' | '9:16' | '5:4' | '4:5'
-  imagePosition?: ImagePosition
-  form: string
-  formPresentation?: FormModalPresentation
   headingLevel?: 'h1' | 'h2' | 'h3'
-  contactHeading?: string
-  contactMethods?: ContactMethod[]
 }
 
-const { id, theme = 'semi-dark', intro, image, imageAspectRatio = '5:4', imagePosition = 'left', form, formPresentation, contactHeading, contactMethods = [], headingLevel = 'h2' } = Astro.props as Props
+const props = Astro.props as Props
+const { id, theme = 'semi-dark', intro, image, imageAspectRatio = '5:4', imagePosition = 'left', contactHeading, contactMethods = [], headingLevel = 'h2' } = props
 const methods = contactMethods.filter((method) => method.label && method.href)
 ---
-<section class="form-section-allentown" id={id} data-kinekt-section data-kinekt-content-width={Astro.props.contentWidth ?? 'standard'} data-kinekt-theme={theme} data-image-position={imagePosition} data-image-aspect-ratio={imageAspectRatio}>
+<section class="form-section-allentown" id={id} data-kinekt-section data-kinekt-content-width={Astro.props.contentWidth ?? 'standard'} data-kinekt-theme={theme} data-image-position={imagePosition} data-image-aspect-ratio={imageAspectRatio} data-display-mode={props.displayMode}>
   <div class="form-section-allentown__container">
     <div class="form-section-allentown__content">
       <SectionIntro intro={intro} headingLevel={headingLevel} />
-      <FormEmbed class="form-section-allentown__form-embed" form={form} formPresentation={formPresentation} loadingLabel="Formulier wordt geladen" />
+      {props.displayMode === 'button'
+        ? <CtaAction class="form-section-allentown__action" cta={props.cta} />
+        : <FormEmbed class="form-section-allentown__form-embed" form={props.form} formPresentation={props.displayMode === 'modal' ? { enabled: true, ...props.modalTrigger } : undefined} loadingLabel="Formulier wordt geladen" />}
       {methods.length > 0 && <address class="form-section-allentown__contacts">
         {contactHeading && <p class="form-section-allentown__contacts-heading">{contactHeading}</p>}
         <ul>
@@ -250,4 +237,8 @@ const methods = contactMethods.filter((method) => method.label && method.href)
     &[data-kinekt-content-width='80'] { --kinekt-section-content-width: calc(var(--desktop-content-width) * .8); }
     &[data-kinekt-content-width='70'] { --kinekt-section-content-width: calc(var(--desktop-content-width) * .7); }
   }
+</style>
+
+<style is:global>
+  .form-section-allentown .form-section-allentown__action { justify-self: start; }
 </style>

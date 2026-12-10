@@ -4,6 +4,8 @@
 
 ### Added
 
+- Give Form Section Allentown three explicit localized display modes: a standard URL/Content/Form CTA button, an inline reusable form, or a dedicated form-modal opener. Only inline and modal modes require a section-level form. Before upgrading stored blocks, migrate legacy `formPresentation.enabled` to `displayMode` (`modal` when true, otherwise `inline`) and preserve the remaining opener fields in `modalTrigger`; do not infer a button destination.
+
 - Add prerelease Streamer Todos Santos: localized Intro and zero-to-two standard CTAs beside a titled checklist with separated rows. Narrow containers stack Intro/actions before the checklist. Reuse shared Checklist Item and theme tokens; keep customer glows and all customer integration outside the shared section.
 - Add prerelease Streamer Trinity with localized Intro, a fixed-checkmark list in two desktop/one mobile columns, and zero-to-two standard CTAs. Its checklist text follows section ink (white on dark), independently of the accent-colored checks and other checklist components. Keep customer-specific decoration outside shared content and preserve existing Streamer records.
 
