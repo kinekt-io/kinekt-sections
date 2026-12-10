@@ -126,32 +126,64 @@ test('scrollspy marks the section link last scrolled past its navigation', { con
   delete globalThis.requestAnimationFrame
 })
 
-test('reveals start pending and switch to revealed once, the first time they scroll into view', { concurrency: false }, () => {
-  const window = installDom(`<div data-kinekt-reveal id="path"></div><dl data-kinekt-reveal id="ratings"></dl>`)
+test('reveals wait until they reach the middle of the viewport, or are fully visible when the page cannot scroll that far', { concurrency: false }, () => {
+  const window = installDom(`<div data-kinekt-reveal id="path"></div><dl data-kinekt-reveal id="ratings"></dl><div data-kinekt-reveal id="last"></div>`)
   const observers = []
   globalThis.IntersectionObserver = class {
     constructor(callback, options) { this.callback = callback; this.options = options; this.observed = new Set(); observers.push(this) }
     observe(element) { this.observed.add(element) }
     unobserve(element) { this.observed.delete(element) }
   }
-  globalThis.window = { matchMedia: () => ({ matches: false }) }
+  const listeners = []
+  globalThis.window = {
+    innerHeight: 800,
+    scrollY: 0,
+    matchMedia: () => ({ matches: false }),
+    addEventListener: (type, listener) => listeners.push({ type, listener }),
+  }
+  globalThis.requestAnimationFrame = (callback) => { callback(); return 0 }
   const document = window.document
-  const path = document.getElementById('path')
-  const ratings = document.getElementById('ratings')
+  Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 2000 })
+  const tops = { path: 700, ratings: 1200, last: 1900 }
+  const heights = { path: 6, ratings: 200, last: 40 }
+  for (const id of Object.keys(tops)) {
+    document.getElementById(id).getBoundingClientRect = () => ({ top: tops[id] - globalThis.window.scrollY, bottom: tops[id] + heights[id] - globalThis.window.scrollY })
+  }
+  const state = (id) => document.getElementById(id).getAttribute('data-kinekt-reveal-state')
+  const scrollTo = (y) => {
+    globalThis.window.scrollY = y
+    listeners.filter(({ type }) => type === 'scroll').forEach(({ listener }) => listener())
+  }
 
   initializeKinektReveals()
   initializeKinektReveals()
   assert.equal(observers.length, 1)
-  assert.equal(path.getAttribute('data-kinekt-reveal-state'), 'pending')
-  assert.equal(ratings.getAttribute('data-kinekt-reveal-state'), 'pending')
-  assert.equal(observers[0].observed.size, 2)
-
+  assert.deepEqual(['path', 'ratings', 'last'].map(state), ['pending', 'pending', 'pending'])
   const observer = observers[0]
-  observer.callback([{ target: path, isIntersecting: true }, { target: ratings, isIntersecting: false }], observer)
-  assert.equal(path.getAttribute('data-kinekt-reveal-state'), 'revealed')
-  assert.equal(ratings.getAttribute('data-kinekt-reveal-state'), 'pending')
-  assert.deepEqual([...observer.observed], [ratings])
+
+  // On screen but below the middle: still pending.
+  observer.callback([{ target: document.getElementById('path'), isIntersecting: true }])
+  assert.equal(state('path'), 'pending')
+
+  // Its top reaches the middle (400): revealed and no longer observed.
+  scrollTo(300)
+  assert.equal(state('path'), 'revealed')
+  assert.equal(observer.observed.has(document.getElementById('path')), false)
+
+  // Ratings off screen never reveal from scrolling alone.
+  assert.equal(state('ratings'), 'pending')
+  observer.callback([{ target: document.getElementById('ratings'), isIntersecting: true }])
+  scrollTo(820)
+  assert.equal(state('ratings'), 'revealed')
+
+  // The last element can only scroll up to 1900 - 1200 = 700, below the middle: it reveals once fully visible.
+  observer.callback([{ target: document.getElementById('last'), isIntersecting: true }])
+  scrollTo(1100)
+  assert.equal(state('last'), 'pending')
+  scrollTo(1150)
+  assert.equal(state('last'), 'revealed')
   delete globalThis.window
+  delete globalThis.requestAnimationFrame
   delete globalThis.IntersectionObserver
 })
 

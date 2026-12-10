@@ -294,21 +294,53 @@ function initializeSearchGrid(grid: Element) {
 }
 
 let revealObserver: IntersectionObserver | undefined
+const visibleReveals = new Set<Element>()
+let revealFrame = 0
+
+function reveal(element: Element) {
+  element.setAttribute('data-kinekt-reveal-state', 'revealed')
+  visibleReveals.delete(element)
+  revealObserver?.unobserve(element)
+}
+
+/*
+ * A visible element reveals once its top reaches the middle of the viewport. An element the page can no longer scroll
+ * that far up (near the end of the page) reveals as soon as it is fully visible instead, so it never stays hidden.
+ */
+function checkReveals() {
+  revealFrame = 0
+  const viewport = window.innerHeight
+  const line = viewport / 2
+  const remainingScroll = Math.max(0, document.documentElement.scrollHeight - viewport - window.scrollY)
+  Array.from(visibleReveals).forEach((element) => {
+    const box = element.getBoundingClientRect()
+    if (box.top <= line || (box.top - remainingScroll > line && box.bottom <= viewport)) reveal(element)
+  })
+}
+
+function scheduleRevealCheck() {
+  revealFrame ||= requestAnimationFrame(checkReveals)
+}
 
 /*
  * Elements marked data-kinekt-reveal enter a "pending" state only once this script runs, and switch to "revealed" the
- * first time they scroll into view. Without IntersectionObserver, or when the visitor prefers reduced motion, the state
- * is never set and components render their final appearance, so no content depends on this script.
+ * first time they are on screen and reach the middle of the viewport. Without IntersectionObserver, or when the visitor
+ * prefers reduced motion, the state is never set and components render their final appearance, so no content depends
+ * on this script.
  */
 export function initializeKinektReveals(root: ParentNode = document) {
   if (typeof IntersectionObserver === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-  revealObserver ??= new IntersectionObserver((entries, observer) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return
-      entry.target.setAttribute('data-kinekt-reveal-state', 'revealed')
-      observer.unobserve(entry.target)
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) visibleReveals.add(entry.target)
+        else visibleReveals.delete(entry.target)
+      })
+      checkReveals()
     })
-  }, { rootMargin: '0px 0px -10% 0px' })
+    window.addEventListener('scroll', scheduleRevealCheck, { passive: true })
+    window.addEventListener('resize', scheduleRevealCheck, { passive: true })
+  }
   root.querySelectorAll('[data-kinekt-reveal]').forEach((element) => {
     if (!once(element, 'reveal')) return
     element.setAttribute('data-kinekt-reveal-state', 'pending')
