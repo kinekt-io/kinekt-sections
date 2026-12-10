@@ -24,6 +24,8 @@ interface Props extends BetaHdCellsEngineeringAllentownContent {
   engineeringTopics: HdEngineeringTopicContent[]
   /** Localised label of the control that reveals a topic's details. */
   moreInformationLabel?: string
+  /** Renderer label of the same control while a topic's details are shown. */
+  hideInformationLabel?: string
   /** Accessible name of the topic tabs; defaults to the engineering heading. */
   topicsLabel?: string
 }
@@ -37,6 +39,7 @@ const {
   engineeringIntro,
   engineeringTopics = [],
   moreInformationLabel = 'More information',
+  hideInformationLabel = 'Hide information',
   topicsLabel,
 } = Astro.props as Props
 
@@ -111,7 +114,7 @@ const topicIds = topics.map((_, index) => `${baseId}-topic-${index + 1}`)
           <div class="hd-cells-engineering-allentown__panels">
             {topics.map((topic, index) => (
               <div class="hd-cells-engineering-allentown__panel" id={`${topicIds[index]}-panel`} aria-labelledby={topics.length > 1 ? `${topicIds[index]}-tab` : undefined} data-hd-engineering-panel>
-                <HdEngineeringTopic topic={topic} id={topicIds[index]} moreInformationLabel={moreInformationLabel} titleAs={topicHeadingLevel} mediaLoading="eager" mediaFetchpriority="high" />
+                <HdEngineeringTopic topic={topic} id={topicIds[index]} moreInformationLabel={moreInformationLabel} hideInformationLabel={hideInformationLabel} titleAs={topicHeadingLevel} mediaLoading="eager" mediaFetchpriority="high" />
               </div>
             ))}
           </div>
@@ -122,6 +125,7 @@ const topicIds = topics.map((_, index) => `${baseId}-topic-${index + 1}`)
 </section>
 <script>
   import { initializeKinektInteractions } from '../../../shared/interactions'
+  import { initializeHdEngineeringTopicDetails } from '../../../shared/hd-engineering-topic-details'
 
   // runtimeProps.engineeringInteraction = handImplementedTopicHotspotsAndTransitions (progressive enhancement; transitions in CSS honour prefers-reduced-motion).
   document.querySelectorAll<HTMLElement>('.hd-cells-engineering-allentown[data-kinekt-section]').forEach((section) => {
@@ -212,153 +216,8 @@ const topicIds = topics.map((_, index) => `${baseId}-topic-${index + 1}`)
 
     initializeKinektInteractions(section)
 
-    // Topic details are readable by default without JavaScript. With enhancement, the initially active tab's
-    // details close after three seconds in view. A toggle, tab selection, or interaction in details makes that
-    // topic manual: a manual open persists and a manual close stays closed.
-    type TopicDetailsState = {
-      toggle: HTMLButtonElement
-      details: HTMLElement
-      panel: HTMLElement | null
-      manual: boolean
-      visible: boolean
-      timer: number | undefined
-      closeAnimation: Animation | undefined
-    }
-    const detailsById = new Map(
-      Array.from(section.querySelectorAll<HTMLElement>('[data-hd-engineering-topic-details]')).map((details) => [details.id, details]),
-    )
-    const topicDetails: TopicDetailsState[] = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-hd-engineering-topic-toggle]')).flatMap((toggle) => {
-      const details = detailsById.get(toggle.getAttribute('aria-controls') ?? '')
-      if (!details) return []
-      return [{
-        toggle,
-        details,
-        panel: toggle.closest<HTMLElement>('[data-hd-engineering-panel]'),
-        manual: false,
-        visible: false,
-        timer: undefined,
-        closeAnimation: undefined,
-      }]
-    })
-    const isExpanded = (state: TopicDetailsState) => state.toggle.getAttribute('aria-expanded') === 'true'
-    const isPanelActive = (state: TopicDetailsState) => !state.panel?.hidden
-    const cancelCloseAnimation = (state: TopicDetailsState) => {
-      state.closeAnimation?.cancel()
-      state.closeAnimation = undefined
-      state.details.style.removeProperty('height')
-      state.details.style.removeProperty('opacity')
-      state.details.style.removeProperty('overflow')
-    }
-    const setExpanded = (state: TopicDetailsState, expanded: boolean) => {
-      state.toggle.setAttribute('aria-expanded', String(expanded))
-      if (expanded) {
-        cancelCloseAnimation(state)
-        state.details.hidden = false
-        return
-      }
-      if (state.details.hidden) return
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        state.details.hidden = true
-        return
-      }
-      const height = state.details.getBoundingClientRect().height
-      if (height === 0) {
-        state.details.hidden = true
-        return
-      }
-      cancelCloseAnimation(state)
-      state.details.style.height = `${height}px`
-      state.details.style.overflow = 'hidden'
-      const closeAnimation = state.details.animate(
-        [{ height: `${height}px`, opacity: 1 }, { height: '0px', opacity: 0 }],
-        { duration: 240, easing: 'ease-out', fill: 'both' },
-      )
-      state.closeAnimation = closeAnimation
-      closeAnimation.onfinish = () => {
-        if (state.closeAnimation !== closeAnimation) return
-        state.details.hidden = true
-        cancelCloseAnimation(state)
-      }
-    }
-    const cancelAutoClose = (state: TopicDetailsState) => {
-      if (state.timer === undefined) return
-      window.clearTimeout(state.timer)
-      state.timer = undefined
-    }
-    const syncAutoClose = (state: TopicDetailsState) => {
-      if (state.manual || !state.visible || !isPanelActive(state) || !isExpanded(state)) {
-        cancelAutoClose(state)
-        return
-      }
-      if (state.timer !== undefined) return
-      state.timer = window.setTimeout(() => {
-        state.timer = undefined
-        if (state.manual || !state.visible || !isPanelActive(state) || !isExpanded(state)) return
-        if (state.details.contains(document.activeElement)) return
-        setExpanded(state, false)
-      }, 3000)
-    }
-    const activateAutomaticDetails = (state: TopicDetailsState) => {
-      if (state.manual || !isPanelActive(state)) return
-      setExpanded(state, true)
-      syncAutoClose(state)
-    }
-    const makeManual = (state: TopicDetailsState) => {
-      state.manual = true
-      cancelAutoClose(state)
-    }
-    const makeActiveTabManual = () => {
-      const activePanel = panels.find((panel) => !panel.hidden)
-      const state = topicDetails.find((candidate) => candidate.panel === activePanel)
-      if (!state) return
-      makeManual(state)
-      setExpanded(state, true)
-    }
-
-    topicDetails.forEach((state) => {
-      state.toggle.hidden = false
-      setExpanded(state, true)
-      state.toggle.addEventListener('click', () => {
-        makeManual(state)
-        setExpanded(state, !isExpanded(state))
-      })
-      const keepDetailsOpen = () => {
-        makeManual(state)
-        setExpanded(state, true)
-      }
-      state.details.addEventListener('focusin', keepDetailsOpen)
-      state.details.addEventListener('pointerdown', keepDetailsOpen)
-    })
-
-    tablist?.addEventListener('click', makeActiveTabManual)
-    tablist?.addEventListener('keydown', (event) => {
-      if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(event.key)) makeActiveTabManual()
-    })
-
-    if (topicDetails.length > 0) {
-      const stateByPanel = new Map<HTMLElement, TopicDetailsState>()
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          const state = stateByPanel.get(entry.target as HTMLElement)
-          if (!state) return
-          state.visible = entry.isIntersecting
-          syncAutoClose(state)
-        })
-      }, { threshold: 0.1 })
-      topicDetails.forEach((state) => {
-        const panel = state.panel ?? state.details
-        stateByPanel.set(panel, state)
-        observer.observe(panel)
-      })
-      new MutationObserver((records) => {
-        records.forEach((record) => {
-          const state = topicDetails.find((candidate) => candidate.panel === record.target)
-          if (!state) return
-          if (isPanelActive(state)) activateAutomaticDetails(state)
-          else cancelAutoClose(state)
-        })
-      }).observe(tabsRoot ?? section, { attributes: true, attributeFilter: ['hidden'], subtree: true })
-    }
+    // Topic details: see the shared controller for the reveal, five-second minimise and hover pause.
+    initializeHdEngineeringTopicDetails({ section, tabsRoot, tablist })
   })
 </script>
 <style is:global>
