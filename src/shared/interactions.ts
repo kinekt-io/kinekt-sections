@@ -293,7 +293,31 @@ function initializeSearchGrid(grid: Element) {
   updateFallbackGrid(grid)
 }
 
+let revealObserver: IntersectionObserver | undefined
+
+/*
+ * Elements marked data-kinekt-reveal enter a "pending" state only once this script runs, and switch to "revealed" the
+ * first time they scroll into view. Without IntersectionObserver, or when the visitor prefers reduced motion, the state
+ * is never set and components render their final appearance, so no content depends on this script.
+ */
+export function initializeKinektReveals(root: ParentNode = document) {
+  if (typeof IntersectionObserver === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  revealObserver ??= new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return
+      entry.target.setAttribute('data-kinekt-reveal-state', 'revealed')
+      observer.unobserve(entry.target)
+    })
+  }, { rootMargin: '0px 0px -10% 0px' })
+  root.querySelectorAll('[data-kinekt-reveal]').forEach((element) => {
+    if (!once(element, 'reveal')) return
+    element.setAttribute('data-kinekt-reveal-state', 'pending')
+    revealObserver?.observe(element)
+  })
+}
+
 export function initializeKinektInteractions(root: ParentNode = document) {
+  initializeKinektReveals(root)
   root.querySelectorAll('[data-kinekt-disclosure-group]').forEach(initializeDisclosureGroup)
   root.querySelectorAll('[data-kinekt-tabs]').forEach(initializeTabs)
   root.querySelectorAll('[data-kinekt-scrollspy]').forEach(initializeScrollSpy)
