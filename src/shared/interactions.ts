@@ -73,6 +73,58 @@ function initializeTabs(tabsRoot: Element) {
   activate(0)
 }
 
+/**
+ * Marks the in-page link whose target was most recently scrolled past the
+ * bottom edge of its (usually sticky) navigation, and keeps that link
+ * visible when the navigation scrolls horizontally.
+ */
+function initializeScrollSpy(nav: Element) {
+  if (!(nav instanceof HTMLElement) || !once(nav, 'scrollspy')) return
+  const entries = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'))
+    .map((link) => {
+      const id = decodeURIComponent(link.hash.slice(1))
+      return { link, target: id ? document.getElementById(id) : null }
+    })
+    .filter((entry): entry is { link: HTMLAnchorElement; target: HTMLElement } => entry.target !== null)
+  if (entries.length < 2) return
+
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+  let current = entries.findIndex(({ link }) => link.getAttribute('aria-current') === 'true')
+  let frame = 0
+
+  const reveal = (link: HTMLAnchorElement) => {
+    if (nav.scrollWidth <= nav.clientWidth) return
+    const navBox = nav.getBoundingClientRect()
+    const linkBox = link.getBoundingClientRect()
+    const overflowStart = linkBox.left - navBox.left
+    const overflowEnd = linkBox.right - navBox.right
+    const delta = overflowStart < 0 ? overflowStart : overflowEnd > 0 ? overflowEnd : 0
+    if (delta) nav.scrollBy({ left: delta, behavior: reducedMotion?.matches ? 'auto' : 'smooth' })
+  }
+
+  const update = () => {
+    frame = 0
+    if (!nav.getClientRects().length) return
+    const line = nav.getBoundingClientRect().bottom + 1
+    let active = 0
+    entries.forEach(({ target }, index) => {
+      if (target.getBoundingClientRect().top <= line) active = index
+    })
+    if (active === current) return
+    current = active
+    entries.forEach(({ link }, index) => {
+      if (index === active) link.setAttribute('aria-current', 'true')
+      else link.removeAttribute('aria-current')
+    })
+    reveal(entries[active].link)
+  }
+  const schedule = () => { frame ||= requestAnimationFrame(update) }
+
+  window.addEventListener('scroll', schedule, { passive: true })
+  window.addEventListener('resize', schedule, { passive: true })
+  update()
+}
+
 async function initializeCarousel(carousel: Element) {
   if (carousel.getAttribute('data-kinekt-carousel-static') === 'true' || !once(carousel, 'carousel')) return
   const viewport = carousel.querySelector<HTMLElement>('[data-kinekt-carousel-viewport]')
@@ -244,6 +296,7 @@ function initializeSearchGrid(grid: Element) {
 export function initializeKinektInteractions(root: ParentNode = document) {
   root.querySelectorAll('[data-kinekt-disclosure-group]').forEach(initializeDisclosureGroup)
   root.querySelectorAll('[data-kinekt-tabs]').forEach(initializeTabs)
+  root.querySelectorAll('[data-kinekt-scrollspy]').forEach(initializeScrollSpy)
   root.querySelectorAll('[data-kinekt-carousel]').forEach((carousel) => { void initializeCarousel(carousel) })
   root.querySelectorAll('[data-kinekt-search-grid]').forEach(initializeSearchGrid)
 }
