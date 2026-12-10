@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Window } from 'happy-dom'
-import { initializeKinektInteractions } from '../dist/shared/interactions.js'
+import { initializeCarouselAutoplay, initializeKinektInteractions, initializeKinektReveals } from '../dist/shared/interactions.js'
 
 function installDom(html) {
   const window = new Window()
@@ -124,4 +124,144 @@ test('scrollspy marks the section link last scrolled past its navigation', { con
   assert.deepEqual(current(), ['One'])
   delete globalThis.window
   delete globalThis.requestAnimationFrame
+})
+
+test('reveals wait until they reach the middle of the viewport, or are fully visible when the page cannot scroll that far', { concurrency: false }, () => {
+  const window = installDom(`<div data-kinekt-reveal id="path"></div><dl data-kinekt-reveal id="ratings"></dl><div data-kinekt-reveal id="last"></div>`)
+  const observers = []
+  globalThis.IntersectionObserver = class {
+    constructor(callback, options) { this.callback = callback; this.options = options; this.observed = new Set(); observers.push(this) }
+    observe(element) { this.observed.add(element) }
+    unobserve(element) { this.observed.delete(element) }
+  }
+  const listeners = []
+  globalThis.window = {
+    innerHeight: 800,
+    scrollY: 0,
+    matchMedia: () => ({ matches: false }),
+    addEventListener: (type, listener) => listeners.push({ type, listener }),
+  }
+  globalThis.requestAnimationFrame = (callback) => { callback(); return 0 }
+  const document = window.document
+  Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 2000 })
+  const tops = { path: 700, ratings: 1200, last: 1900 }
+  const heights = { path: 6, ratings: 200, last: 40 }
+  for (const id of Object.keys(tops)) {
+    document.getElementById(id).getBoundingClientRect = () => ({ top: tops[id] - globalThis.window.scrollY, bottom: tops[id] + heights[id] - globalThis.window.scrollY })
+  }
+  const state = (id) => document.getElementById(id).getAttribute('data-kinekt-reveal-state')
+  const scrollTo = (y) => {
+    globalThis.window.scrollY = y
+    listeners.filter(({ type }) => type === 'scroll').forEach(({ listener }) => listener())
+  }
+
+  initializeKinektReveals()
+  initializeKinektReveals()
+  assert.equal(observers.length, 1)
+  assert.deepEqual(['path', 'ratings', 'last'].map(state), ['pending', 'pending', 'pending'])
+  const observer = observers[0]
+
+  // On screen but below the middle: still pending.
+  observer.callback([{ target: document.getElementById('path'), isIntersecting: true }])
+  assert.equal(state('path'), 'pending')
+
+  // Its top reaches the middle (400): revealed and no longer observed.
+  scrollTo(300)
+  assert.equal(state('path'), 'revealed')
+  assert.equal(observer.observed.has(document.getElementById('path')), false)
+
+  // Ratings off screen never reveal from scrolling alone.
+  assert.equal(state('ratings'), 'pending')
+  observer.callback([{ target: document.getElementById('ratings'), isIntersecting: true }])
+  scrollTo(820)
+  assert.equal(state('ratings'), 'revealed')
+
+  // The last element can only scroll up to 1900 - 1200 = 700, below the middle: it reveals once fully visible.
+  observer.callback([{ target: document.getElementById('last'), isIntersecting: true }])
+  scrollTo(1100)
+  assert.equal(state('last'), 'pending')
+  scrollTo(1150)
+  assert.equal(state('last'), 'revealed')
+  delete globalThis.window
+  delete globalThis.requestAnimationFrame
+  delete globalThis.IntersectionObserver
+})
+
+test('reveals keep their final appearance when the visitor prefers reduced motion', { concurrency: false }, () => {
+  const window = installDom(`<div data-kinekt-reveal></div>`)
+  globalThis.IntersectionObserver = class { observe() { throw new Error('should not observe') } }
+  globalThis.window = { matchMedia: () => ({ matches: true }) }
+
+  initializeKinektReveals()
+  assert.equal(window.document.querySelector('[data-kinekt-reveal]').hasAttribute('data-kinekt-reveal-state'), false)
+  delete globalThis.window
+  delete globalThis.IntersectionObserver
+})
+
+test('carousel autoplay fills the current indicator, advances and wraps, and pauses while the visitor is in it', { concurrency: false }, () => {
+  const window = installDom(`
+    <div data-kinekt-carousel data-kinekt-carousel-autoplay="1000" data-kinekt-carousel-autoplay-media="(min-width: 50rem)">
+      <p aria-live="polite"><span data-kinekt-carousel-status>Slide 1 of 3</span></p>
+      <button data-kinekt-carousel-next>Next</button>
+    </div>
+  `)
+  const frames = new Map()
+  let nextFrame = 1
+  globalThis.requestAnimationFrame = (callback) => { frames.set(nextFrame, callback); return nextFrame++ }
+  globalThis.cancelAnimationFrame = (id) => frames.delete(id)
+  const step = (now) => { const pending = [...frames.values()]; frames.clear(); pending.forEach((callback) => callback(now)) }
+  let intersect
+  globalThis.IntersectionObserver = class {
+    constructor(callback) { intersect = callback }
+    observe() {}
+    disconnect() {}
+  }
+  globalThis.window = { matchMedia: (query) => ({ matches: query === '(min-width: 50rem)', addEventListener() {} }) }
+  const selectListeners = []
+  let selected = 0
+  const select = (index) => { selected = index; selectListeners.forEach((listener) => listener()) }
+  const api = {
+    on: (type, listener) => { if (type === 'select') selectListeners.push(listener); return api },
+    canScrollNext: () => selected < 2,
+    scrollNext: () => select(selected + 1),
+    scrollTo: (index) => select(index),
+  }
+  const document = window.document
+  const carousel = document.querySelector('[data-kinekt-carousel]')
+  const live = document.querySelector('[aria-live]')
+  const progress = () => Number(carousel.style.getPropertyValue('--kinekt-carousel-autoplay-progress'))
+  const controller = new AbortController()
+
+  initializeCarouselAutoplay(carousel, api, document.querySelector('[data-kinekt-carousel-status]'), controller.signal)
+  assert.equal(carousel.getAttribute('data-kinekt-carousel-autoplay-state'), 'paused')
+  assert.equal(frames.size, 0)
+
+  intersect([{ isIntersecting: true }])
+  assert.equal(carousel.getAttribute('data-kinekt-carousel-autoplay-state'), 'running')
+  assert.equal(live.getAttribute('aria-live'), 'off')
+  step(0)
+  step(500)
+  assert.equal(progress(), 0.5)
+  step(1000)
+  assert.equal(selected, 1)
+  assert.equal(progress(), 0)
+
+  carousel.dispatchEvent(new window.Event('focusin'))
+  assert.equal(carousel.getAttribute('data-kinekt-carousel-autoplay-state'), 'paused')
+  assert.equal(live.getAttribute('aria-live'), 'polite')
+  assert.equal(frames.size, 0)
+  carousel.dispatchEvent(new window.FocusEvent('focusout', { relatedTarget: null }))
+  step(2000)
+  step(3000)
+  assert.equal(selected, 2)
+  step(4000)
+  assert.equal(selected, 0, 'wraps to the first slide after the last')
+
+  controller.abort()
+  assert.equal(carousel.hasAttribute('data-kinekt-carousel-autoplay-state'), false)
+  assert.equal(frames.size, 0)
+  delete globalThis.window
+  delete globalThis.requestAnimationFrame
+  delete globalThis.cancelAnimationFrame
+  delete globalThis.IntersectionObserver
 })

@@ -179,6 +179,86 @@ async function initializeCarousel(carousel: Element) {
   }, { once: true, signal: listeners.signal })
   api.on('select', update).on('reInit', update)
   update()
+  initializeCarouselAutoplay(carousel, api, status, listeners.signal)
+}
+
+/*
+ * Opt-in autoplay: data-kinekt-carousel-autoplay="<milliseconds>" moves to the next slide (wrapping to the first) once
+ * that time has run on the current slide, optionally only while data-kinekt-carousel-autoplay-media matches. The run is
+ * exposed as --kinekt-carousel-autoplay-progress (0 to 1) so the current indicator can fill, and restarts whenever a
+ * slide is selected, by autoplay or by the visitor. It pauses while a mouse or pen is over the carousel, while focus is
+ * inside it, while less than a third of it is on screen and while the page is hidden. Reduced motion disables it; then
+ * data-kinekt-carousel-autoplay-state is absent and indicators keep their ordinary current style.
+ */
+export function initializeCarouselAutoplay(carousel: Element, api: Pick<ReturnType<typeof EmblaCarousel>, "on" | "canScrollNext" | "scrollNext" | "scrollTo">, status: HTMLElement, signal: AbortSignal) {
+  const delay = Number(carousel.getAttribute('data-kinekt-carousel-autoplay'))
+  if (!(delay > 0) || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  const element = carousel as HTMLElement
+  const mediaQuery = carousel.getAttribute('data-kinekt-carousel-autoplay-media')
+  const media = mediaQuery ? window.matchMedia(mediaQuery) : undefined
+  const live = status.closest<HTMLElement>('[aria-live]')
+  const liveMode = live?.getAttribute('aria-live')
+  let hovered = false
+  let focused = false
+  let visible = typeof IntersectionObserver === 'undefined'
+  let progress = 0
+  let last: number | undefined
+  let frame = 0
+
+  const setProgress = (value: number) => {
+    progress = value
+    element.style.setProperty('--kinekt-carousel-autoplay-progress', String(progress))
+  }
+  const tick = (now: number) => {
+    if (last !== undefined) setProgress(Math.min(1, progress + (now - last) / delay))
+    last = now
+    if (progress >= 1) {
+      if (api.canScrollNext()) api.scrollNext()
+      else api.scrollTo(0)
+      setProgress(0)
+    }
+    frame = requestAnimationFrame(tick)
+  }
+  const sync = () => {
+    const enabled = !media || media.matches
+    if (!enabled) {
+      carousel.removeAttribute('data-kinekt-carousel-autoplay-state')
+      setProgress(0)
+    }
+    const playing = enabled && visible && !hovered && !focused && !document.hidden
+    if (enabled) carousel.setAttribute('data-kinekt-carousel-autoplay-state', playing ? 'running' : 'paused')
+    // Automatic slide changes are not announced; the status speaks again once the visitor is in the carousel.
+    if (live && liveMode) live.setAttribute('aria-live', playing ? 'off' : liveMode)
+    if (playing && !frame) {
+      last = undefined
+      frame = requestAnimationFrame(tick)
+    } else if (!playing && frame) {
+      cancelAnimationFrame(frame)
+      frame = 0
+    }
+  }
+
+  api.on('select', () => setProgress(0))
+  carousel.addEventListener('pointerenter', (event) => { if ((event as PointerEvent).pointerType !== 'touch') { hovered = true; sync() } }, { signal })
+  carousel.addEventListener('pointerleave', () => { hovered = false; sync() }, { signal })
+  carousel.addEventListener('focusin', () => { focused = true; sync() }, { signal })
+  carousel.addEventListener('focusout', (event) => { focused = carousel.contains((event as FocusEvent).relatedTarget as Node | null); sync() }, { signal })
+  document.addEventListener('visibilitychange', sync, { signal })
+  media?.addEventListener('change', sync, { signal })
+  const observer = typeof IntersectionObserver === 'undefined'
+    ? undefined
+    : new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() }, { threshold: 1 / 3 })
+  observer?.observe(carousel)
+  signal.addEventListener('abort', () => {
+    observer?.disconnect()
+    if (frame) cancelAnimationFrame(frame)
+    frame = 0
+    carousel.removeAttribute('data-kinekt-carousel-autoplay-state')
+    element.style.removeProperty('--kinekt-carousel-autoplay-progress')
+    if (live && liveMode) live.setAttribute('aria-live', liveMode)
+  })
+  setProgress(0)
+  sync()
 }
 
 function selectedFacets(grid: Element) {
@@ -293,7 +373,63 @@ function initializeSearchGrid(grid: Element) {
   updateFallbackGrid(grid)
 }
 
+let revealObserver: IntersectionObserver | undefined
+const visibleReveals = new Set<Element>()
+let revealFrame = 0
+
+function reveal(element: Element) {
+  element.setAttribute('data-kinekt-reveal-state', 'revealed')
+  visibleReveals.delete(element)
+  revealObserver?.unobserve(element)
+}
+
+/*
+ * A visible element reveals once its top reaches the middle of the viewport. An element the page can no longer scroll
+ * that far up (near the end of the page) reveals as soon as it is fully visible instead, so it never stays hidden.
+ */
+function checkReveals() {
+  revealFrame = 0
+  const viewport = window.innerHeight
+  const line = viewport / 2
+  const remainingScroll = Math.max(0, document.documentElement.scrollHeight - viewport - window.scrollY)
+  Array.from(visibleReveals).forEach((element) => {
+    const box = element.getBoundingClientRect()
+    if (box.top <= line || (box.top - remainingScroll > line && box.bottom <= viewport)) reveal(element)
+  })
+}
+
+function scheduleRevealCheck() {
+  revealFrame ||= requestAnimationFrame(checkReveals)
+}
+
+/*
+ * Elements marked data-kinekt-reveal enter a "pending" state only once this script runs, and switch to "revealed" the
+ * first time they are on screen and reach the middle of the viewport. Without IntersectionObserver, or when the visitor
+ * prefers reduced motion, the state is never set and components render their final appearance, so no content depends
+ * on this script.
+ */
+export function initializeKinektReveals(root: ParentNode = document) {
+  if (typeof IntersectionObserver === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) visibleReveals.add(entry.target)
+        else visibleReveals.delete(entry.target)
+      })
+      checkReveals()
+    })
+    window.addEventListener('scroll', scheduleRevealCheck, { passive: true })
+    window.addEventListener('resize', scheduleRevealCheck, { passive: true })
+  }
+  root.querySelectorAll('[data-kinekt-reveal]').forEach((element) => {
+    if (!once(element, 'reveal')) return
+    element.setAttribute('data-kinekt-reveal-state', 'pending')
+    revealObserver?.observe(element)
+  })
+}
+
 export function initializeKinektInteractions(root: ParentNode = document) {
+  initializeKinektReveals(root)
   root.querySelectorAll('[data-kinekt-disclosure-group]').forEach(initializeDisclosureGroup)
   root.querySelectorAll('[data-kinekt-tabs]').forEach(initializeTabs)
   root.querySelectorAll('[data-kinekt-scrollspy]').forEach(initializeScrollSpy)
