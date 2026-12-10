@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Window } from 'happy-dom'
-import { initializeKinektInteractions } from '../dist/shared/interactions.js'
+import { initializeKinektInteractions, initializeKinektReveals } from '../dist/shared/interactions.js'
 
 function installDom(html) {
   const window = new Window()
@@ -124,4 +124,44 @@ test('scrollspy marks the section link last scrolled past its navigation', { con
   assert.deepEqual(current(), ['One'])
   delete globalThis.window
   delete globalThis.requestAnimationFrame
+})
+
+test('reveals start pending and switch to revealed once, the first time they scroll into view', { concurrency: false }, () => {
+  const window = installDom(`<div data-kinekt-reveal id="path"></div><dl data-kinekt-reveal id="ratings"></dl>`)
+  const observers = []
+  globalThis.IntersectionObserver = class {
+    constructor(callback, options) { this.callback = callback; this.options = options; this.observed = new Set(); observers.push(this) }
+    observe(element) { this.observed.add(element) }
+    unobserve(element) { this.observed.delete(element) }
+  }
+  globalThis.window = { matchMedia: () => ({ matches: false }) }
+  const document = window.document
+  const path = document.getElementById('path')
+  const ratings = document.getElementById('ratings')
+
+  initializeKinektReveals()
+  initializeKinektReveals()
+  assert.equal(observers.length, 1)
+  assert.equal(path.getAttribute('data-kinekt-reveal-state'), 'pending')
+  assert.equal(ratings.getAttribute('data-kinekt-reveal-state'), 'pending')
+  assert.equal(observers[0].observed.size, 2)
+
+  const observer = observers[0]
+  observer.callback([{ target: path, isIntersecting: true }, { target: ratings, isIntersecting: false }], observer)
+  assert.equal(path.getAttribute('data-kinekt-reveal-state'), 'revealed')
+  assert.equal(ratings.getAttribute('data-kinekt-reveal-state'), 'pending')
+  assert.deepEqual([...observer.observed], [ratings])
+  delete globalThis.window
+  delete globalThis.IntersectionObserver
+})
+
+test('reveals keep their final appearance when the visitor prefers reduced motion', { concurrency: false }, () => {
+  const window = installDom(`<div data-kinekt-reveal></div>`)
+  globalThis.IntersectionObserver = class { observe() { throw new Error('should not observe') } }
+  globalThis.window = { matchMedia: () => ({ matches: true }) }
+
+  initializeKinektReveals()
+  assert.equal(window.document.querySelector('[data-kinekt-reveal]').hasAttribute('data-kinekt-reveal-state'), false)
+  delete globalThis.window
+  delete globalThis.IntersectionObserver
 })

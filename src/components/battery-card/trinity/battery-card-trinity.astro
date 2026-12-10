@@ -52,14 +52,14 @@ const descriptionHtml = typeof card.description === 'string'
       <div class="battery-card-trinity__description" set:html={descriptionHtml} />
     </div>
 
-    <dl class="battery-card-trinity__ratings">
+    <dl class="battery-card-trinity__ratings" data-kinekt-reveal>
       {card.ratings.map((rating) => (
         <div class="battery-card-trinity__rating">
           <dt class="battery-card-trinity__rating-label">{rating.label}</dt>
           <dd class="battery-card-trinity__rating-value">
             <span class="battery-card-trinity__visually-hidden">{rating.score} out of 5</span>
-            <span class="battery-card-trinity__dots" aria-hidden="true">
-              {Array.from({ length: 5 }, (_, index) => <span class:list={['battery-card-trinity__dot', { 'battery-card-trinity__dot--active': index < rating.score }]}></span>)}
+            <span class="battery-card-trinity__segments" aria-hidden="true">
+              {Array.from({ length: 5 }, (_, index) => <span class:list={['battery-card-trinity__segment', { 'battery-card-trinity__segment--filled': index < rating.score }]} style={`--battery-card-trinity-segment-index: ${index}`}></span>)}
             </span>
           </dd>
         </div>
@@ -83,6 +83,11 @@ const descriptionHtml = typeof card.description === 'string'
   </div>
 </article>
 
+<script>
+  import { initializeKinektReveals } from '../../../shared/interactions'
+  initializeKinektReveals()
+</script>
+
 <style is:global>
   :where(.battery-card-trinity) {
     --kiw--battery-card-trinity-gap: var(--space-l);
@@ -97,7 +102,13 @@ const descriptionHtml = typeof card.description === 'string'
     --kiw--battery-card-trinity-best-for-size: var(--text-m);
     --kiw--battery-card-trinity-description-size: var(--text-s);
     --kiw--battery-card-trinity-rating-size: var(--text-s);
-    --kiw--battery-card-trinity-dot-size: 0.625rem;
+    --kiw--battery-card-trinity-segment-width: 1.25rem;
+    --kiw--battery-card-trinity-segment-height: 0.1875rem;
+    --kiw--battery-card-trinity-segment-gap: 0.25rem;
+    --kiw--battery-card-trinity-segment-color: var(--kinekt-component-line);
+    --kiw--battery-card-trinity-segment-fill: var(--kinekt-component-accent);
+    --kiw--battery-card-trinity-segment-fill-duration: 0.35s;
+    --kiw--battery-card-trinity-segment-fill-stagger: 0.12s;
   }
 
   .battery-card-trinity {
@@ -210,20 +221,38 @@ const descriptionHtml = typeof card.description === 'string'
       font-size: var(--kiw--battery-card-trinity-rating-size);
     }
 
-    & .battery-card-trinity__dots {
+    & .battery-card-trinity__segments {
       display: flex;
-      gap: var(--space-xs);
+      gap: var(--kiw--battery-card-trinity-segment-gap);
     }
 
-    & .battery-card-trinity__dot {
-      inline-size: var(--kiw--battery-card-trinity-dot-size);
-      block-size: var(--kiw--battery-card-trinity-dot-size);
-      border-radius: 50%;
-      background: var(--kinekt-component-line);
+    & .battery-card-trinity__segment {
+      position: relative;
+      inline-size: var(--kiw--battery-card-trinity-segment-width);
+      block-size: var(--kiw--battery-card-trinity-segment-height);
+      overflow: hidden;
+      background: var(--kiw--battery-card-trinity-segment-color);
 
-      &.battery-card-trinity__dot--active {
-        background: var(--kinekt-component-muted);
+      &.battery-card-trinity__segment--filled::after {
+        position: absolute;
+        inset: 0;
+        background: var(--kiw--battery-card-trinity-segment-fill);
+        content: '';
+        transform-origin: left center;
       }
+    }
+
+    /*
+     * Filled segments run up from the first to the score, one after another, the first time the ratings scroll into
+     * view. Only the reveal transitions; emptying segments that are still to be revealed is instant.
+     */
+    & .battery-card-trinity__ratings[data-kinekt-reveal-state='pending'] .battery-card-trinity__segment--filled::after {
+      scale: 0 1;
+    }
+
+    & .battery-card-trinity__ratings[data-kinekt-reveal-state='revealed'] .battery-card-trinity__segment--filled::after {
+      transition: scale var(--kiw--battery-card-trinity-segment-fill-duration) ease-out;
+      transition-delay: calc(var(--battery-card-trinity-segment-index, 0) * var(--kiw--battery-card-trinity-segment-fill-stagger));
     }
 
     & .battery-card-trinity__actions {

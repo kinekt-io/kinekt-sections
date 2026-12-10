@@ -28,6 +28,7 @@
 
 ### Changed
 
+- Draw every Subtitle Flight Path from its arrow to its dot the first time it scrolls into view, and show Battery Card Trinity ratings as five dashes that fill with the accent color one after another (instead of five dots). Both use the shared `data-kinekt-reveal` interaction (`initializeKinektReveals`); without JavaScript or `IntersectionObserver`, or when reduced motion is preferred, they render fully drawn and filled. Rating markup now uses `battery-card-trinity__segments`/`__segment`/`__segment--filled` instead of `__dots`/`__dot`/`__dot--active`; the `--kiw--battery-card-trinity-dot-size` token is replaced by segment width, height, gap, color, fill and timing tokens.
 - Give Product Hero Allentown equal desktop content/media tracks instead of a fixed-width text column; preserve full-width mobile intros and independent article-card excerpt limits.
 - Remove obsolete Tabs Allentown intro bottom padding so the existing container gap supplies title-to-content spacing only once.
 - Restore Action Contact's existing space-m heading-to-description gap by removing its description from the more-specific margin reset; other sections and spacing roles are unchanged.
