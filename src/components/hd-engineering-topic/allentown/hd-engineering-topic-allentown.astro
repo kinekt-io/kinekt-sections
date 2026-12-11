@@ -30,7 +30,8 @@ interface Props {
   class?: string
 }
 
-const { topic, id, moreInformationLabel = 'More information', hideInformationLabel = 'Hide information', titleAs = 'h3', mediaLoading = 'lazy', mediaFetchpriority, class: className } = Astro.props
+const { topic, id, moreInformationLabel = 'More information', hideInformationLabel: authoredHideInformationLabel, titleAs = 'h3', mediaLoading = 'lazy', mediaFetchpriority, class: className } = Astro.props
+const hideInformationLabel = typeof authoredHideInformationLabel === 'string' && authoredHideInformationLabel.trim() !== '' ? authoredHideInformationLabel : 'Hide information'
 const classes = ['hd-engineering-topic-allentown', className].filter(Boolean).join(' ')
 const descriptionHtml = typeof topic.description === 'string'
   ? richTextToHtml(topic.description, 'hd engineering topic description')
