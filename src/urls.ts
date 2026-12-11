@@ -1,3 +1,5 @@
+import { isSafeCtaAnchor } from './shared/cta-anchor.js'
+
 const hasUnsafeCharacters = /[\u0000-\u001F\u007F\\\s]/u
 const absoluteHttpUrl = /^https?:\/\//iu
 
@@ -8,10 +10,24 @@ export function isSafeFragmentIdentifier(value: unknown): value is string {
   return typeof value === 'string' && fragmentIdentifier.test(value)
 }
 
-/** Safe CTA targets include web URLs, routes, fragments and explicit messaging app URLs. */
+/** Safe CTA targets include web URLs, contact links, routes, fragments and messaging app URLs. */
 export function isSafeCtaHref(value: unknown): value is string {
-  return isSafeWebUrl(value) || isSafeFragmentIdentifier(value)
+  return isSafeWebUrl(value) || isSafeContactUrl(value) || isSafeCtaAnchor(value)
     || (typeof value === 'string' && (/^whatsapp:/iu.test(value) ? isSafeMessagingUrl(value, 'whatsapp') : /^sgnl:/iu.test(value) && isSafeMessagingUrl(value, 'signal')))
+}
+
+function isSafeContactUrl(value: unknown): value is string {
+  if (typeof value !== 'string' || hasUnsafeCharacters.test(value)) return false
+  if (!/^(?:mailto|tel):/iu.test(value)) return false
+  try {
+    const url = new URL(value)
+    const target = decodeURIComponent(url.pathname)
+    if (url.hash || hasUnsafeCharacters.test(target)) return false
+    if (url.protocol === 'mailto:') return /^[^@<>(),;:/?#]+@[^@<>(),;:/?#]+$/u.test(target)
+    return url.search === '' && /^\+?[0-9][0-9().-]*(?:;ext=[0-9]+)?$/u.test(target)
+  } catch {
+    return false
+  }
 }
 
 /**

@@ -233,7 +233,7 @@ export function ctaFields(targetCollections: CollectionSlug | CollectionSlug[], 
       admin: {
         condition: (_: unknown, siblingData: Record<string, unknown>) =>
           siblingData?.destinationType === 'content',
-        description: 'Optional query parameters followed by an anchor, for example ?mediaType=case#insights.',
+        description: 'Optional query parameters, an anchor, or both: ?mediaType=case, #insights, or ?mediaType=case#insights.',
       },
       validate: (value: unknown, { siblingData }: { siblingData?: unknown }) =>
         validateOptionalCtaAnchor(value, siblingData),
@@ -264,8 +264,8 @@ export function ctaGroupFields(targetCollections: CollectionSlug | CollectionSlu
   }))
 }
 
-const ctaUrlMessage = 'Enter an absolute HTTP(S) URL, a site-root-relative path, or an anchor such as #main-content.'
-const ctaAnchorMessage = 'Enter an anchor such as #insights or query parameters followed by an anchor, for example ?mediaType=case#insights.'
+const ctaUrlMessage = 'Enter an HTTP(S), mailto:, tel:, WhatsApp, Signal, site-root-relative, or query/anchor URL.'
+const ctaAnchorMessage = 'Enter query parameters such as ?mediaType=case, an anchor such as #insights, or both: ?mediaType=case#insights.'
 const ctaContentMessage = 'Select content for this action.'
 const formEmbedMessage = 'Select a form.'
 
