@@ -1,7 +1,7 @@
 import type { Block, CollectionSlug, Field } from 'payload'
 import { renderRichText } from './rich-text.js'
 import { ctaFields, ctaStyleField, formModalPresentationFields, isSharpSolidIconNameOrEmpty, availableEmbedsInCurrentRegion, availableFormEmbedsInCurrentRegion, sectionContentWidthField } from './payload-fields.js'
-import { embedToProps, formModalPresentationToProps, optionalFormToProps } from './payload.js'
+import { embedToProps, formModalPresentationToProps, optionalFormToProps, optionalCtaToProps, type PayloadAdapterOptions } from './payload.js'
 import { normalizeSectionContentWidth } from './section-width.js'
 
 type FieldKind = 'text' | 'textarea' | 'richText' | 'checkbox' | 'select' | 'dateTime' | 'cta' | 'ctaGroup' | 'media' | 'mediaList' | 'video' | 'embedHtml' | 'infoItems' | 'featureItems' | 'processSteps' | 'faqItems' | 'faqReferenceList' | 'comparisonColumns' | 'comparisonRows' | 'formReference' | 'formEmbed' | 'formModal' | 'insightSourceList' | 'contentReferenceList' | 'contentType' | 'sectionIntro' | 'theme' | 'component' | 'componentList'
@@ -262,11 +262,12 @@ export function createManifestBlock(manifest: SectionManifest, input: CreateMani
   }
 }
 
-function normalizeRichText(value: unknown, field: string): unknown {
-  if (Array.isArray(value)) return value.map((item, index) => normalizeRichText(item, `${field}[${index}]`))
+function normalizeRichText(value: unknown, field: string, options: PayloadAdapterOptions): unknown {
+  if (Array.isArray(value)) return value.map((item, index) => normalizeRichText(item, `${field}[${index}]`, options)).filter((item) => item !== undefined)
   if (typeof value !== 'object' || value === null) return value
 
   const record = value as Record<string, unknown>
+  if (record.destinationType === 'region-link') return optionalCtaToProps(record, field, options)
   if ('enabled' in record && ('label' in record || Object.keys(record).every((key) => key === 'enabled'))) {
     return formModalPresentationToProps(record, field)
   }
@@ -278,11 +279,11 @@ function normalizeRichText(value: unknown, field: string): unknown {
     if (key.endsWith('EmbedHtml') && typeof item === 'object' && item !== null && !Array.isArray(item)) {
       return [key, embedToProps(item, `${field}.${key}`)]
     }
-    return [key, normalizeRichText(item, `${field}.${key}`)]
+    return [key, normalizeRichText(item, `${field}.${key}`, options)]
   }))
 }
 
-export function manifestToProps<T extends ManifestSectionDocument>(data: T): T {
-  const props = normalizeRichText(data, 'section') as T
+export function manifestToProps<T extends ManifestSectionDocument>(data: T, options: PayloadAdapterOptions = {}): T {
+  const props = normalizeRichText(data, 'section', options) as T
   return { ...props, contentWidth: normalizeSectionContentWidth(props.contentWidth) }
 }

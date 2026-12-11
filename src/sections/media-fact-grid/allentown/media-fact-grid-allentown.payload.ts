@@ -1,6 +1,7 @@
 // @generated structural section — source manifest remains the contract.
 import type { Block, CollectionSlug } from 'payload'
 import { createManifestBlock, manifestToProps } from '../../../shared/manifest-block.js'
+import type { PayloadAdapterOptions } from '../../../shared/payload.js'
 import type { BetaMediaFactGridAllentownContent, PayloadBetaMediaFactGridAllentownDocument } from './media-fact-grid-allentown.types.js'
 
 const manifest = {
@@ -108,6 +109,6 @@ export function createBetaMediaFactGridAllentownBlock(options: CreateBetaMediaFa
   return createManifestBlock(manifest, options)
 }
 
-export function betaMediaFactGridAllentownToProps(data: PayloadBetaMediaFactGridAllentownDocument): BetaMediaFactGridAllentownContent {
-  return manifestToProps(data)
+export function betaMediaFactGridAllentownToProps(data: PayloadBetaMediaFactGridAllentownDocument, options: PayloadAdapterOptions = {}): BetaMediaFactGridAllentownContent {
+  return manifestToProps(data, options)
 }

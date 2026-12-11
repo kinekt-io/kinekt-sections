@@ -4,6 +4,9 @@
 
 ### Added
 
+- Add typed WhatsApp/Signal Region link CTA destinations, resolved through the host's current-region callback. Keep complete authored provider URLs, including safe native app links. Missing or invalid settings omit only the affected button, with no stale URL fallback; structural and generated manifest adapters both propagate the callback.
+- Expose the HD Engineering Allentown expanded-state `hideInformationLabel` as localized editor content, alongside `moreInformationLabel`; pass authored values through the generated Payload adapter to the existing toggle renderer.
+- Render Editorial Content Allentown quotes in `--text-xxl` with line-height `1.7` at every viewport width; remove the desktop heading-size override while keeping author captions unchanged.
 - Give Form Section Allentown three explicit localized display modes: a standard URL/Content/Form CTA button, an inline reusable form, or a dedicated form-modal opener. Only inline and modal modes require a section-level form. Before upgrading stored blocks, migrate legacy `formPresentation.enabled` to `displayMode` (`modal` when true, otherwise `inline`) and preserve the remaining opener fields in `modalTrigger`; do not infer a button destination.
 - Pause opt-in carousel autoplay when less than one third is visible, including while it remains partially onscreen. Resume at the threshold without counting paused time toward the next slide.
 

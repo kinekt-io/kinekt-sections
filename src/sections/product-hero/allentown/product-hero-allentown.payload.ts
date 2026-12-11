@@ -1,6 +1,7 @@
 // @generated structural section — source manifest remains the contract.
 import type { Block, CollectionSlug } from 'payload'
 import { createManifestBlock, manifestToProps } from '../../../shared/manifest-block.js'
+import type { PayloadAdapterOptions } from '../../../shared/payload.js'
 import type { BetaProductHeroAllentownContent, PayloadBetaProductHeroAllentownDocument } from './product-hero-allentown.types.js'
 
 const manifest = {
@@ -105,6 +106,6 @@ export function createBetaProductHeroAllentownBlock(options: CreateBetaProductHe
   return createManifestBlock(manifest, options)
 }
 
-export function betaProductHeroAllentownToProps(data: PayloadBetaProductHeroAllentownDocument): BetaProductHeroAllentownContent {
-  return manifestToProps(data)
+export function betaProductHeroAllentownToProps(data: PayloadBetaProductHeroAllentownDocument, options: PayloadAdapterOptions = {}): BetaProductHeroAllentownContent {
+  return manifestToProps(data, options)
 }

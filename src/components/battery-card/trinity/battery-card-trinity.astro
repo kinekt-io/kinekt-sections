@@ -19,7 +19,7 @@ interface Props {
     bestForText?: string
     description: string | RichText
     ratings: Rating[]
-    webshopCta: Cta
+    webshopCta?: Cta
     specificationCta?: Cta
   }
   headingLevel?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
@@ -30,8 +30,8 @@ const { card, headingLevel = 'h3', class: className } = Astro.props as Props
 const Heading = headingLevel
 const classes = ['battery-card-trinity', className].filter(Boolean).join(' ')
 const bestForIcon = ctaIconPaths(card.bestForIcon)
-const webshopIcon = ctaIconPaths(card.webshopCta.icon)
-const showDefaultWebshopIcon = card.webshopCta.icon == null || card.webshopCta.icon === ''
+const webshopIcon = ctaIconPaths(card.webshopCta?.icon)
+const showDefaultWebshopIcon = card.webshopCta?.icon == null || card.webshopCta.icon === ''
 const specificationIcon = ctaIconPaths(card.specificationCta?.icon)
 const descriptionHtml = typeof card.description === 'string'
   ? richTextToHtml(card.description, 'battery card description')
@@ -67,14 +67,14 @@ const descriptionHtml = typeof card.description === 'string'
     </dl>
 
     <nav class="battery-card-trinity__actions" aria-label={`${card.title} actions`}>
-      {isFormCta(card.webshopCta)
+      {card.webshopCta && (isFormCta(card.webshopCta)
         ? <CtaAction class="battery-card-trinity__webshop-action" cta={card.webshopCta} style="clear" />
         : <Button class="battery-card-trinity__webshop-action" href={card.webshopCta.href} label={card.webshopCta.label} style="clear">
           {webshopIcon
             ? <svg class="battery-card-trinity__external-icon" aria-hidden="true" focusable="false" viewBox={webshopIcon.viewBox} fill="currentColor"><path d={webshopIcon.path} /></svg>
             : showDefaultWebshopIcon && <svg class="battery-card-trinity__external-icon" aria-hidden="true" focusable="false" viewBox={`0 0 ${faArrowUpRightFromSquare.icon[0]} ${faArrowUpRightFromSquare.icon[1]}`} fill="currentColor"><path d={faArrowUpRightFromSquare.icon[4] as string} /></svg>}
         </Button>
-      }
+      )}
       {card.specificationCta && (isFormCta(card.specificationCta)
         ? <CtaAction class="battery-card-trinity__specification-action" cta={card.specificationCta} style="clear" />
         : <Button class="battery-card-trinity__specification-action" href={card.specificationCta.href} label={card.specificationCta.label} style="clear">{specificationIcon && <svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox={specificationIcon.viewBox} fill="currentColor"><path d={specificationIcon.path} /></svg>}</Button>

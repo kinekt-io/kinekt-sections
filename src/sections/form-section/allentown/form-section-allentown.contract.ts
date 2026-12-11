@@ -28,7 +28,7 @@ interface FormSectionBaseContent {
 export type FormSectionAction =
   | { displayMode: 'inline'; form: string }
   | { displayMode: 'modal'; form: string; modalTrigger: FormSectionModalTrigger }
-  | { displayMode: 'button'; cta: Cta }
+  | { displayMode: 'button'; cta?: Cta }
 
 export type BetaFormSectionAllentownContent = FormSectionBaseContent & FormSectionAction
 

@@ -21,7 +21,7 @@ const methods = contactMethods.filter((method) => method.label && method.href)
     <div class="form-section-allentown__content">
       <SectionIntro intro={intro} headingLevel={headingLevel} />
       {props.displayMode === 'button'
-        ? <CtaAction class="form-section-allentown__action" cta={props.cta} />
+        ? props.cta && <CtaAction class="form-section-allentown__action" cta={props.cta} />
         : <FormEmbed class="form-section-allentown__form-embed" form={props.form} formPresentation={props.displayMode === 'modal' ? { enabled: true, ...props.modalTrigger } : undefined} loadingLabel="Formulier wordt geladen" />}
       {methods.length > 0 && <address class="form-section-allentown__contacts">
         {contactHeading && <p class="form-section-allentown__contacts-heading">{contactHeading}</p>}

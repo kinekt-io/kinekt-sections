@@ -47,8 +47,8 @@ const html = isObject && 'html' in content && typeof content.html === 'string'
     --kiw--editorial-content-allentown-caption-size: var(--text-m);
     --kiw--editorial-content-allentown-list-indent: var(--space-l);
     --kiw--editorial-content-allentown-quote-font-family: var(--mono-font-family);
-    --kiw--editorial-content-allentown-quote-size: var(--h3);
-    --kiw--editorial-content-allentown-quote-line-height: 1.2;
+    --kiw--editorial-content-allentown-quote-size: var(--text-xxl);
+    --kiw--editorial-content-allentown-quote-line-height: 1.7;
     --kiw--editorial-content-allentown-quote-indent: -0.45em;
     --kiw--editorial-content-allentown-quote-gap: var(--space-m);
     --kiw--editorial-content-allentown-quote-author-gap: var(--space-s);
@@ -63,9 +63,6 @@ const html = isObject && 'html' in content && typeof content.html === 'string'
     --kiw--editorial-content-allentown-divider-dot-size: 0.333rem;
   }
 
-  @media (min-width: 50rem) {
-    :where(.editorial-content-allentown) { --kiw--editorial-content-allentown-quote-size: var(--mobile-h2); }
-  }
 
   /* Theme roles (handoff §7.3) plus two off-role Figma colours: body copy `--primary-dark`, quote role `--primary-semi-light`. */
   .editorial-content-allentown {
@@ -158,7 +155,7 @@ const html = isObject && 'html' in content && typeof content.html === 'string'
   .editorial-content-allentown .editorial-content-allentown__copy figure { margin-inline: 0; }
   .editorial-content-allentown .editorial-content-allentown__copy figure > figcaption { margin-block-start: var(--kiw--editorial-content-allentown-caption-gap); font-size: var(--kiw--editorial-content-allentown-caption-size); line-height: var(--text-line-height); }
 
-  /* Quote: Space Grotesk (mono family) M H2 36 at 1.2 in the accent, hanging opening mark; author row text-xl. */
+  /* Quote: mono family in text-xxl at 1.7, accent ink and hanging opening mark; author row text-xl. */
   .editorial-content-allentown .editorial-content-allentown__copy blockquote { margin-inline: 0; padding: 0; color: var(--kinekt-component-accent); font-family: var(--kiw--editorial-content-allentown-quote-font-family); font-size: var(--kiw--editorial-content-allentown-quote-size); font-weight: var(--text-font-weight); line-height: var(--kiw--editorial-content-allentown-quote-line-height); quotes: '\201C' '\201D'; }
   .editorial-content-allentown .editorial-content-allentown__copy figure > blockquote { margin-block: 0; }
   .editorial-content-allentown .editorial-content-allentown__copy blockquote > * { margin: 0; }

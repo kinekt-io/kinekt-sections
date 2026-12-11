@@ -178,6 +178,8 @@ export function formModalPresentationFields(): Field[] {
 }
 
 
+export { isSafeMessagingUrl, type RegionLink } from '../urls.js'
+
 export function ctaFields(targetCollections: CollectionSlug | CollectionSlug[], required = false, allowForm = false, formCollection: CollectionSlug = 'embeds'): Field[] {
   return [
     {
@@ -196,15 +198,25 @@ export function ctaFields(targetCollections: CollectionSlug | CollectionSlug[], 
       options: [
         { label: 'Content', value: 'content' },
         { label: 'URL', value: 'url' },
+        { label: 'Region link', value: 'region-link' },
         ...(allowForm ? [{ label: 'Form', value: 'form' }] : []),
       ],
       validate: (value: unknown) =>
-        value === undefined || value === null || value === 'content' || value === 'url' || (allowForm && value === 'form')
+        value === undefined || value === null || value === 'content' || value === 'url' || value === 'region-link' || (allowForm && value === 'form')
           ? true
-          : `Choose Content, URL${allowForm ? ', or Form' : ''}.`,
+          : `Choose Content, URL, Region link${allowForm ? ', or Form' : ''}.`,
       hooks: {
         afterRead: [({ value, siblingData }) => value === 'content' && !siblingData?.page && isSafeCtaHref(siblingData?.href) ? 'url' : value],
       },
+    },
+    {
+      name: 'regionLink',
+      type: 'select',
+      label: 'Region link',
+      options: [{ label: 'WhatsApp', value: 'whatsapp' }, { label: 'Signal', value: 'signal' }],
+      admin: { condition: (_, siblingData) => siblingData?.destinationType === 'region-link', description: 'Uses this region’s complete messaging URL. An empty regional URL hides this button.' },
+      validate: (value: unknown, { siblingData }: { siblingData?: unknown }) =>
+        ctaSiblingData(siblingData).destinationType !== 'region-link' || value === 'whatsapp' || value === 'signal' || 'Choose WhatsApp or Signal.',
     },
     {
       name: 'href',
@@ -278,16 +290,16 @@ function hasRelationshipTarget(value: unknown): boolean {
   return hasRelationshipTarget(relation.id)
 }
 
-function ctaDestinationType(siblingData: Record<string, unknown>, allowForm = false): 'content' | 'url' | 'form' | undefined {
+function ctaDestinationType(siblingData: Record<string, unknown>, allowForm = false): 'content' | 'url' | 'form' | 'region-link' | undefined {
   const destinationType = siblingData.destinationType ?? 'url'
-  return destinationType === 'content' || destinationType === 'url' || (allowForm && destinationType === 'form') ? destinationType : undefined
+  return destinationType === 'content' || destinationType === 'url' || destinationType === 'region-link' || (allowForm && destinationType === 'form') ? destinationType : undefined
 }
 
 function hasCtaTarget(siblingData: Record<string, unknown>): boolean {
   const hasHref = siblingData.href !== undefined && siblingData.href !== null && siblingData.href !== ''
   const hasPage = siblingData.page !== undefined && siblingData.page !== null
   const hasForm = hasRelationshipTarget(siblingData.form)
-  return hasHref || hasPage || hasForm
+  return hasHref || hasPage || hasForm || siblingData.regionLink === 'whatsapp' || siblingData.regionLink === 'signal'
 }
 
 /**
@@ -307,9 +319,10 @@ export function validateOptionalCtaSibling(
   }
 
   const destinationType = ctaDestinationType(siblings, allowForm)
-  if (!destinationType) return `Choose Content, URL${allowForm ? ', or Form' : ''}.`
+  if (!destinationType) return `Choose Content, URL, Region link${allowForm ? ', or Form' : ''}.`
   if (destinationType === 'content') return hasRelationshipTarget(siblings.page) || ctaContentMessage
   if (destinationType === 'form') return hasRelationshipTarget(siblings.form) || formEmbedMessage
+  if (destinationType === 'region-link') return siblings.regionLink === 'whatsapp' || siblings.regionLink === 'signal' || 'Choose WhatsApp or Signal.'
   return isSafeCtaHref(siblings.href) || ctaUrlMessage
 }
 
