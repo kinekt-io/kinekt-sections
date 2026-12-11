@@ -124,6 +124,13 @@ const manifest = {
       "localized": true,
       "defaultValue": "More information",
       "description": "Text for the control that reveals an engineering topic’s details."
+    },
+    "hideInformationLabel": {
+      "kind": "text",
+      "required": false,
+      "localized": true,
+      "defaultValue": "Hide information",
+      "description": "Text for the same control while an engineering topic’s details are visible."
     }
   }
 } as const
