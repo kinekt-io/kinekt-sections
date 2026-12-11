@@ -6,8 +6,9 @@ import { ctaIconPaths } from '../dist/shared/cta-icons.js'
 import { structuralSectionToProps } from '../dist/shared/structural-props.js'
 import { betaProcessStoryAllentownToProps } from '../dist/sections/process-story/allentown/process-story-allentown.payload.js'
 import { betaProductOptionsAllentownToProps } from '../dist/sections/product-options/allentown/product-options-allentown.payload.js'
-import { isSafeCtaAnchor } from '../dist/shared/cta-anchor.js'
+import { appendCtaAnchor, isSafeCtaAnchor } from '../dist/shared/cta-anchor.js'
 import { createManifestBlock, manifestToProps } from '../dist/shared/manifest-block.js'
+import { isSafeCtaHref, isSafeWebUrl } from '../dist/urls.js'
 
 test('manifest section labels omit lifecycle status while retaining legacy block slugs', () => {
   const block = createManifestBlock({
@@ -88,6 +89,66 @@ test('CTA adapters retain complete URL and content destinations', () => {
     ),
     { label: 'Read the page', href: 'pages/42' },
   )
+})
+
+test('email and telephone CTAs save and retain their destinations and icons', () => {
+  for (const [href, icon] of [
+    ['mailto:person@example.test', 'envelope'],
+    ['mailto:person+team@example.test?subject=Hello%20there', 'envelope'],
+    ['tel:+123456789', 'phone'],
+    ['tel:+1-234-56789;ext=42', 'phone'],
+  ]) {
+    const cta = { label: 'Contact our team', destinationType: 'url', href, icon }
+    assert.equal(validate(ctaField('label'), cta.label, cta), true)
+    assert.equal(validate(ctaField('href'), href, cta), true)
+    assert.deepEqual(ctaGroupToProps({ primary: cta }, 'ctas').primary, { label: cta.label, href, icon })
+    assert.equal(isSafeWebUrl(href), false)
+  }
+})
+
+test('contact CTA validation rejects empty, malformed and unsafe destinations', () => {
+  for (const href of [
+    'mailto:', 'mailto:not-an-address', 'mailto:a@b@example.test',
+    'mailto:person%0d%0a@example.test', 'mailto:person%5cname@example.test',
+    'tel:', 'tel:not-a-number', 'tel:+123?redirect=https://example.test',
+    'tel:+123#extension', 'tel:+123%0a456', 'mailto:person@example.test\\n',
+    'javascript:alert(1)', 'data:text/html,example', 'file:///tmp/example', '//example.test',
+  ]) {
+    const cta = { label: 'Contact our team', destinationType: 'url', href }
+    assert.equal(isSafeCtaHref(href), false)
+    assert.equal(typeof validate(ctaField('href'), href, cta), 'string')
+    assert.equal(ctaGroupToProps({ primary: cta }, 'ctas'), undefined)
+  }
+})
+
+test('URL and Content CTAs accept queries, fragments and their browser-ordered combination', () => {
+  for (const [suffix, expected] of [
+    ['#insights', '/insights/?lang=uk#insights'],
+    ['?mediaType=case', '/insights/?lang=uk&mediaType=case'],
+    ['?mediaType=case#insights', '/insights/?lang=uk&mediaType=case#insights'],
+    ['?subject=first&subject=second#insights', '/insights/?lang=uk&subject=first&subject=second#insights'],
+  ]) {
+    const url = { label: 'View insights', destinationType: 'url', href: suffix }
+    assert.equal(validate(ctaField('href'), suffix, url), true)
+    assert.deepEqual(ctaToProps(url, 'cta'), { label: url.label, href: suffix })
+    const content = { label: 'View insights', destinationType: 'content', page: 'insights', anchor: suffix }
+    assert.equal(validate(ctaField('anchor'), suffix, content), true)
+    assert.deepEqual(ctaToProps(content, 'cta', { contentHref: () => '/insights/?lang=uk' }), { label: content.label, href: expected })
+  }
+  for (const href of ['/insights/?mediaType=case#insights', 'https://example.test/insights/?mediaType=case#insights']) {
+    assert.deepEqual(ctaToProps({ label: 'View insights', href }, 'cta'), { label: 'View insights', href })
+  }
+})
+
+test('Content query suffixes preserve existing fragments and supplied anchors replace them', () => {
+  assert.equal(appendCtaAnchor('/insights/?lang=uk#previous', '?mediaType=case'), '/insights/?lang=uk&mediaType=case#previous')
+  assert.equal(appendCtaAnchor('/insights/?lang=uk#previous', '?mediaType=case#insights'), '/insights/?lang=uk&mediaType=case#insights')
+  assert.equal(appendCtaAnchor('/insights/?', '?mediaType=case'), '/insights/?mediaType=case')
+  for (const suffix of ['?', '#', '??mediaType=case', '?mediaType=case#', '#insights?mediaType=case', '?q=raw space', '?q=bad\\value']) {
+    assert.equal(isSafeCtaAnchor(suffix), false)
+    assert.equal(isSafeCtaHref(suffix), false)
+    assert.equal(appendCtaAnchor('/insights/', suffix), undefined)
+  }
 })
 
 test('CTA group actions select reusable Forms available to the current Region', () => {
@@ -176,8 +237,8 @@ test('CTA validators reject partial publish values while allowing an omitted CTA
   const icon = ctaField('icon')
   assert.deepEqual(page.relationTo, ['pages', 'articles'])
 
-  assert.equal(validate(label, 'Browse products', { destinationType: 'url' }), 'Enter an absolute HTTP(S) URL, a site-root-relative path, or an anchor such as #main-content.')
-  assert.equal(validate(label, undefined, { destinationType: 'url', href: '/products' }), 'Enter non-empty text.')
+  assert.equal(typeof validate(label, 'Browse products', { destinationType: 'url' }), 'string')
+  assert.equal(typeof validate(label, undefined, { destinationType: 'url', href: '/products' }), 'string')
   assert.equal(validate(label, 'Read more', { destinationType: 'content', page: { relationTo: 'articles', value: 42 } }), true)
   assert.equal(validate(page, 42, { destinationType: 'content', label: 'Read more' }), true)
   assert.equal(validate(href, '/products', { destinationType: 'url', label: 'Browse products' }), true)

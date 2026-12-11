@@ -69,9 +69,9 @@ export function createSolutionListAllentownBlock({ mediaCollection = 'media', fo
             localized: true,
             admin: {
               condition: (_: unknown, siblingData: Record<string, unknown>) => siblingData?.destinationType === 'page',
-              description: 'Optional query parameters followed by an anchor, for example ?mediaType=case#insights.',
+              description: 'Optional query parameters, an anchor, or both: ?mediaType=case, #insights, or ?mediaType=case#insights.',
             },
-            validate: (value: unknown) => value === undefined || value === null || value === '' || isSafeCtaAnchor(value) || 'Enter an anchor such as #insights or query parameters followed by an anchor, for example ?mediaType=case#insights.',
+            validate: (value: unknown) => value === undefined || value === null || value === '' || isSafeCtaAnchor(value) || 'Enter query parameters, an anchor, or both, for example ?mediaType=case#insights.',
           },
           { name: 'ctaStyle', label: 'CTA style', type: 'select', localized: true, options: [{ label: 'Primary', value: 'primary' }, { label: 'Secondary', value: 'secondary' }, { label: 'Clear', value: 'clear' }, { label: 'Clear base', value: 'clear-base' }], admin: { description: 'Leave empty to retain Clear.' } },
           { name: 'icon', label: 'Icon', type: 'text', localized: true, validate: isSharpSolidIconNameOrEmpty, admin: { description: 'Optional Font Awesome 7 Sharp Solid icon name, for example arrow-right or bolt.' } },
@@ -118,9 +118,9 @@ function ctaGroupFields(targetRelation: CollectionSlug | CollectionSlug[], formC
         type: 'text',
         admin: {
           condition: (_: unknown, siblingData: Record<string, unknown>) => siblingData?.destinationType === 'page',
-          description: 'Optional query parameters followed by an anchor, for example ?mediaType=case#insights.',
+          description: 'Optional query parameters, an anchor, or both: ?mediaType=case, #insights, or ?mediaType=case#insights.',
         },
-        validate: (value: unknown, { siblingData }: { siblingData?: Record<string, unknown> }) => siblingData?.destinationType !== 'page' || value === undefined || value === null || value === '' || isSafeCtaAnchor(value) || 'Enter an anchor such as #insights or query parameters followed by an anchor, for example ?mediaType=case#insights.',
+        validate: (value: unknown, { siblingData }: { siblingData?: Record<string, unknown> }) => siblingData?.destinationType !== 'page' || value === undefined || value === null || value === '' || isSafeCtaAnchor(value) || 'Enter query parameters, an anchor, or both, for example ?mediaType=case#insights.',
       },
       {
         ...formReferenceField('form', formCollection),
