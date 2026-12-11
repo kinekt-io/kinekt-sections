@@ -8,9 +8,10 @@ export function isSafeFragmentIdentifier(value: unknown): value is string {
   return typeof value === 'string' && fragmentIdentifier.test(value)
 }
 
-/** Whether a value is a safe CTA target: an HTTP(S) URL, root-relative route, or fragment identifier. */
+/** Safe CTA targets include web URLs, routes, fragments and explicit messaging app URLs. */
 export function isSafeCtaHref(value: unknown): value is string {
   return isSafeWebUrl(value) || isSafeFragmentIdentifier(value)
+    || (typeof value === 'string' && (/^whatsapp:/iu.test(value) ? isSafeMessagingUrl(value, 'whatsapp') : /^sgnl:/iu.test(value) && isSafeMessagingUrl(value, 'signal')))
 }
 
 /**
@@ -33,6 +34,26 @@ export function isSafeWebUrl(value: unknown): value is string {
   try {
     const url = new URL(value)
     return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+export type RegionLink = 'whatsapp' | 'signal'
+const messagingHosts: Record<RegionLink, ReadonlySet<string>> = {
+  whatsapp: new Set(['wa.me', 'www.wa.me', 'api.whatsapp.com', 'whatsapp.com', 'www.whatsapp.com']),
+  signal: new Set(['signal.me', 'www.signal.me', 'signal.group']),
+}
+
+/** Complete, provider-owned app links. Preserve authored URLs; never build a phone-number prefix. */
+export function isSafeMessagingUrl(value: unknown, provider: RegionLink): value is string {
+  if (typeof value !== 'string' || value.length === 0 || hasUnsafeCharacters.test(value)) return false
+  try {
+    const url = new URL(value)
+    if (url.username || url.password || url.port) return false
+    if (url.protocol === (provider === 'whatsapp' ? 'whatsapp:' : 'sgnl:')) return true
+    if (url.protocol !== 'https:') return false
+    return messagingHosts[provider].has(url.hostname)
   } catch {
     return false
   }

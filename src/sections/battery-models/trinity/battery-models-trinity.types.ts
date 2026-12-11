@@ -13,7 +13,7 @@ export interface BatteryModelTrinity {
   bestForText?: string
   description: string | RichText
   ratings: BatteryRatingTrinity[]
-  webshopCta: Cta
+  webshopCta?: Cta
   specificationCta?: Cta
 }
 

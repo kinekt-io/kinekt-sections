@@ -1,6 +1,7 @@
 // @generated structural section — source manifest remains the contract.
 import type { Block, CollectionSlug } from 'payload'
 import { createManifestBlock, manifestToProps } from '../../../shared/manifest-block.js'
+import type { PayloadAdapterOptions } from '../../../shared/payload.js'
 import type { BetaMediaAccordionAllentownContent, PayloadBetaMediaAccordionAllentownDocument } from './media-accordion-allentown.types.js'
 
 const manifest = {
@@ -133,6 +134,6 @@ export function createBetaMediaAccordionAllentownBlock(options: CreateBetaMediaA
   return createManifestBlock(manifest, options)
 }
 
-export function betaMediaAccordionAllentownToProps(data: PayloadBetaMediaAccordionAllentownDocument): BetaMediaAccordionAllentownContent {
-  return manifestToProps(data)
+export function betaMediaAccordionAllentownToProps(data: PayloadBetaMediaAccordionAllentownDocument, options: PayloadAdapterOptions = {}): BetaMediaAccordionAllentownContent {
+  return manifestToProps(data, options)
 }

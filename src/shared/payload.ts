@@ -1,4 +1,4 @@
-import { isSafeCtaHref, isSafeWebUrl } from '../urls.js'
+import { isSafeCtaHref, isSafeWebUrl, isSafeMessagingUrl, type RegionLink } from '../urls.js'
 import { appendCtaAnchor, isSafeCtaAnchor } from './cta-anchor.js'
 import type { Cta, CtaGroup, FormModalPresentation, Media } from './content.js'
 import { isCtaStyle } from './content.js'
@@ -7,6 +7,7 @@ export type BetaTheme = 'light' | 'semi-light' | 'dark' | 'semi-dark'
 export type PayloadAdapterOptions = {
   mediaBaseUrl?: string
   contentHref?: (collection: string, documentID: string) => string | undefined
+  regionLinkHref?: (key: RegionLink) => string | undefined
 }
 export const requireObject = (value: unknown, field: string): Record<string, unknown> => { if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(`${field} must be an object.`); return value as Record<string, unknown> }
 export const requireArray = (value: unknown, field: string): unknown[] => { if (!Array.isArray(value) || value.length === 0) throw new Error(`${field} must contain at least one item.`); return value }
@@ -84,7 +85,7 @@ const relationshipTarget = (value: unknown, field: string): { collection: string
   return { collection: 'pages', id: relationshipID(relation.id, `${field}.id`) }
 }
 
-export const ctaToProps = (value: unknown, field: string, options: PayloadAdapterOptions = {}): Cta => {
+export const ctaToProps = (value: unknown, field: string, options: PayloadAdapterOptions = {}): Cta | undefined => {
   const cta = requireObject(value, field)
   const destinationType = cta.destinationType ?? 'url'
   const label = requireText(cta.label, `${field}.label`)
@@ -94,6 +95,12 @@ export const ctaToProps = (value: unknown, field: string, options: PayloadAdapte
   if (destinationType === 'form') {
     const form = formToProps(cta.form, `${field}.form`)
     return { label, form, ...style, ...(icon ? { icon } : {}) }
+  }
+
+  if (destinationType === 'region-link') {
+    if (cta.regionLink !== 'whatsapp' && cta.regionLink !== 'signal') return undefined
+    const href = options.regionLinkHref?.(cta.regionLink)
+    return isSafeMessagingUrl(href, cta.regionLink) ? { label, href, ...style, ...(icon ? { icon } : {}) } : undefined
   }
 
   let href: string
@@ -110,7 +117,7 @@ export const ctaToProps = (value: unknown, field: string, options: PayloadAdapte
     href = requireText(cta.href, `${field}.href`)
     if (!isSafeCtaHref(href)) throw new Error(`${field}.href must be an HTTP(S) URL, root-relative URL, or anchor.`)
   } else {
-    throw new Error(`${field}.destinationType must be content, url, or form.`)
+    throw new Error(`${field}.destinationType must be content, url, form, or region-link.`)
   }
   return { label, href, ...style, ...(icon ? { icon } : {}) }
 }
@@ -128,6 +135,8 @@ export const optionalCtaToProps = (value: unknown, field: string, options: Paylo
     if (typeof cta.href !== 'string' || cta.href.trim().length === 0 || !isSafeCtaHref(cta.href)) return undefined
   } else if (destinationType === 'form') {
     if (cta.form === undefined || cta.form === null) return undefined
+  } else if (destinationType === 'region-link') {
+    if (cta.regionLink !== 'whatsapp' && cta.regionLink !== 'signal') return undefined
   } else {
     return undefined
   }
