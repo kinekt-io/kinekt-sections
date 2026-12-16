@@ -3,6 +3,7 @@ import { faArrowUpRightFromSquare } from '@fortawesome/sharp-solid-svg-icons'
 import Button from '../../../controls/button/allentown/button-allentown.astro'
 import CtaAction from '../../../shared/cta-action-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import { isFormCta, type Cta, type Media, type RichText } from '../../../shared/content.js'
 import { ctaIconPaths } from '../../../shared/cta-icons.js'
 import { richTextToHtml } from '../../../shared/rich-text.js'
@@ -39,7 +40,7 @@ const descriptionHtml = typeof card.description === 'string'
 ---
 
 <article class={classes}>
-  <KinektMedia class="battery-card-trinity__media" imageClass="battery-card-trinity__image" media={card.image} />
+  <KinektMedia sizes={mediaSizeHints.third} class="battery-card-trinity__media" imageClass="battery-card-trinity__image" media={card.image} />
   <div class="battery-card-trinity__body">
     <div class="battery-card-trinity__content">
       <Heading class="battery-card-trinity__title">{card.title}</Heading>

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { mediaSizeHints, mediaSizes, mediaSrcset } from '../dist/shared/media.js'
 
@@ -27,4 +28,31 @@ test('content-supplied sizes text wins; a raw Payload rendition map is never ren
   assert.equal(mediaSizes({ sources, sizes: '(min-width: 50rem) 30vw, 100vw' }, mediaSizeHints.half), '(min-width: 50rem) 30vw, 100vw')
   const renditionMap = { content480: { url: '/api/media/file/card-480.avif', width: 480, height: 270 } }
   assert.equal(mediaSizes({ sources, sizes: renditionMap }, mediaSizeHints.half, 'eager'), mediaSizeHints.half)
+})
+
+/**
+ * Placements that may use the full-viewport default: full-bleed heroes, plus
+ * placements whose slots have not been measured yet. Anything else must pass a
+ * hint. Browsers without `sizes="auto"` otherwise load the widest rendition
+ * into a small slot, and shrinking it that far makes edges and text jagged.
+ */
+const fullWidthPlacements = new Set([
+  'hero-todos-santos.astro',
+  'hero-trinity.astro',
+  'thank-you-hero-allentown.astro',
+  // Not measured yet.
+  'case-header-allentown.astro',
+  'compliance-detail-allentown.astro',
+  'compliance-overview-allentown.astro',
+  'compliance-text-allentown.astro',
+  'steps-stage.astro',
+])
+
+test('media in a partial-width slot passes a sizes hint', () => {
+  const source = new URL('../src/', import.meta.url)
+  const missing = readdirSync(source, { recursive: true })
+    .map((path) => path.replaceAll('\\', '/'))
+    .filter((path) => path.endsWith('.astro') && !fullWidthPlacements.has(path.split('/').at(-1)))
+    .filter((path) => (readFileSync(new URL(path, source), 'utf8').match(/<KinektMedia\b[^\n]*/g) ?? []).some((tag) => !/\ssizes=/.test(tag)))
+  assert.deepEqual(missing, [])
 })

@@ -2,6 +2,7 @@
 import { faCalendarDays, faLocationDot } from '@fortawesome/sharp-solid-svg-icons'
 import Button from '../../../controls/button/allentown/button-allentown.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import SubtitleFlightPath from '../../../primitives/subtitle-flight-path/subtitle-flight-path.astro'
 import type { Cta, Media, RichText } from '../../../shared/content.js'
 import { ctaIconPaths, isCtaIcon } from '../../../shared/cta-icons.js'
@@ -75,7 +76,7 @@ const classes = ['event-card-allentown', `event-card-allentown--${presentation}`
 ---
 <article class={classes} data-event-type={event.eventType}>
   {!featured && <SubtitleFlightPath class="event-card-allentown__type" text={eventTypeLabel} size="small" />}
-  {media && <KinektMedia media={media} class="event-card-allentown__media" imageClass="event-card-allentown__image" loading={mediaLoading} />}
+  {media && <KinektMedia sizes={mediaSizeHints.half} media={media} class="event-card-allentown__media" imageClass="event-card-allentown__image" loading={mediaLoading} />}
   <div class="event-card-allentown__body">
     <Heading class="event-card-allentown__title">{event.title}</Heading>
     <ul class="event-card-allentown__meta">
