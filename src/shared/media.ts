@@ -14,6 +14,8 @@ export const mediaSizeHints = {
   full: '100vw',
   /** Media spanning the content container. */
   content: '(min-width: 90rem) 1440px, 100vw',
+  /** Media capped at the centered `--desktop-width-l` column, such as a tab group. */
+  reading: '(min-width: 64rem) 880px, 100vw',
   /** Media beside text in a two-column layout. */
   half: '(min-width: 108rem) 720px, (min-width: 50rem) 43vw, 100vw',
   /** Cards in a grid of three or more columns. */

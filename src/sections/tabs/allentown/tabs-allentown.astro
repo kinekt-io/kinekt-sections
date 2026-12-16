@@ -2,6 +2,7 @@
 import '../../../styles/wireframe-tokens.css'
 import SectionIntro from '../../../primitives/section-intro/section-intro.astro'
 import KinektMedia from '../../../primitives/kinekt-media/kinekt-media.astro'
+import { mediaSizeHints } from '../../../shared/media.js'
 import FormEmbed from '../../../components/form-embed/allentown/form-embed-allentown.astro'
 import CtaAction from '../../../shared/cta-action-allentown.astro'
 import { ctaIconPaths } from '../../../shared/cta-icons.js'
@@ -30,7 +31,7 @@ const hasMedia = Boolean(media && typeof media === 'object' && typeof media.url 
 <section class="beta-tabs-allentown" id={id} data-kinekt-section data-kinekt-theme={theme} data-kinekt-content-width={normalizeSectionContentWidth(Astro.props.contentWidth)} data-media-aspect-ratio={mediaAspectRatio}>
   <div class="beta-tabs-allentown__container">
     <header class="beta-tabs-allentown__intro"><SectionIntro intro={intro} headingLevel={headingLevel} /></header>
-    {hasMedia && media && <KinektMedia media={media} class="beta-tabs-allentown__media" imageClass="beta-tabs-allentown__image" />}
+    {hasMedia && media && <KinektMedia sizes={mediaSizeHints.reading} media={media} class="beta-tabs-allentown__media" imageClass="beta-tabs-allentown__image" />}
     <div class="beta-tabs-allentown__content" data-kinekt-tabs>
       {tabsHeading && <p class="beta-tabs-allentown__prompt" id={`${prefix}-prompt`}>{tabsHeading}</p>}
       <div class="beta-tabs-allentown__tablist" role="tablist" aria-labelledby={tabsHeading ? `${prefix}-prompt` : undefined} aria-label={tabsHeading ? undefined : intro.heading}>
