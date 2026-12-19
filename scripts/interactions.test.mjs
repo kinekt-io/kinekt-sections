@@ -81,7 +81,7 @@ test('search grid keeps a client-side fallback when Pagefind is unavailable', { 
   assert.equal(window.document.querySelector('[data-kinekt-search-status]').textContent, '1 result')
 })
 
-test('scrollspy marks the section link last scrolled past its navigation', { concurrency: false }, () => {
+function installScrollSpy({ tops, height, innerHeight }) {
   const window = installDom(`
     <nav data-kinekt-scrollspy>
       <a href="#one" aria-current="true">One</a>
@@ -93,6 +93,7 @@ test('scrollspy marks the section link last scrolled past its navigation', { con
   const listeners = []
   Object.assign(globalThis, {
     window: {
+      innerHeight,
       addEventListener: (type, listener) => listeners.push({ type, listener }),
       matchMedia: () => ({ matches: true }),
     },
@@ -100,11 +101,10 @@ test('scrollspy marks the section link last scrolled past its navigation', { con
   })
   const document = window.document
   const nav = document.querySelector('nav')
-  const tops = { one: 120, two: 700, three: 1300 }
-  const box = (top, height = 40) => ({ top, bottom: top + height, left: 0, right: 0 })
+  const box = (top, height = 40) => ({ top, height, bottom: top + height, left: 0, right: 0 })
   nav.getClientRects = () => [box(0)]
   nav.getBoundingClientRect = () => box(0, 60)
-  for (const id of Object.keys(tops)) document.getElementById(id).getBoundingClientRect = () => box(tops[id], 500)
+  for (const id of Object.keys(tops)) document.getElementById(id).getBoundingClientRect = () => box(tops[id], height)
   const scrollTo = (offset) => {
     for (const id of Object.keys(tops)) tops[id] -= offset
     listeners.filter(({ type }) => type === 'scroll').forEach(({ listener }) => listener())
@@ -112,18 +112,50 @@ test('scrollspy marks the section link last scrolled past its navigation', { con
   const current = () => Array.from(nav.querySelectorAll('a[aria-current="true"]'), (link) => link.textContent)
 
   initializeKinektInteractions()
+  return { scrollTo, current }
+}
+
+function removeScrollSpy() {
+  delete globalThis.window
+  delete globalThis.requestAnimationFrame
+}
+
+test('scrollspy marks the next section link halfway down the space below its navigation', { concurrency: false }, () => {
+  // 600px below the 60px navigation: a section takes over once its top is 300px below the navigation.
+  const { scrollTo, current } = installScrollSpy({ tops: { one: 120, two: 720, three: 1320 }, height: 600, innerHeight: 660 })
   assert.deepEqual(current(), ['One'])
 
-  scrollTo(650)
+  scrollTo(355)
+  assert.deepEqual(current(), ['One'])
+
+  scrollTo(10)
   assert.deepEqual(current(), ['Two'])
 
   scrollTo(600)
   assert.deepEqual(current(), ['Three'])
 
-  scrollTo(-1000)
+  scrollTo(-10)
+  assert.deepEqual(current(), ['Two'])
+
+  scrollTo(-955)
   assert.deepEqual(current(), ['One'])
-  delete globalThis.window
-  delete globalThis.requestAnimationFrame
+  removeScrollSpy()
+})
+
+test('scrollspy keeps a short section marked until half of it has scrolled past', { concurrency: false }, () => {
+  // All three sections fit above the halfway point, with the first one aligned to the navigation as after following its link.
+  const { scrollTo, current } = installScrollSpy({ tops: { one: 60, two: 160, three: 260 }, height: 100, innerHeight: 860 })
+  assert.deepEqual(current(), ['One'])
+
+  scrollTo(45)
+  assert.deepEqual(current(), ['One'])
+
+  scrollTo(55)
+  assert.deepEqual(current(), ['Two'])
+
+  scrollTo(100)
+  assert.deepEqual(current(), ['Three'])
+  removeScrollSpy()
 })
 
 test('reveals wait until they reach the middle of the viewport, or are fully visible when the page cannot scroll that far', { concurrency: false }, () => {
