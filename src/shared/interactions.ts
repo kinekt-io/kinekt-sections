@@ -74,9 +74,11 @@ function initializeTabs(tabsRoot: Element) {
 }
 
 /**
- * Marks the in-page link whose target was most recently scrolled past the
- * bottom edge of its (usually sticky) navigation, and keeps that link
- * visible when the navigation scrolls horizontally.
+ * Marks the in-page link of the target being read below its (usually sticky)
+ * navigation, and keeps that link visible when the navigation scrolls
+ * horizontally. The next target takes over halfway down the space below the
+ * navigation, but not before half of the previous target has scrolled past, so
+ * following a link to a short target still marks that target.
  */
 function initializeScrollSpy(nav: Element) {
   if (!(nav instanceof HTMLElement) || !once(nav, 'scrollspy')) return
@@ -105,10 +107,14 @@ function initializeScrollSpy(nav: Element) {
   const update = () => {
     frame = 0
     if (!nav.getClientRects().length) return
-    const line = nav.getBoundingClientRect().bottom + 1
+    const navEnd = nav.getBoundingClientRect().bottom
+    const halfway = Math.max(0, window.innerHeight - navEnd) / 2
     let active = 0
+    let previousHalf = 0
     entries.forEach(({ target }, index) => {
-      if (target.getBoundingClientRect().top <= line) active = index
+      const { top, height } = target.getBoundingClientRect()
+      if (top <= navEnd + 1 + Math.min(halfway, previousHalf)) active = index
+      previousHalf = height / 2
     })
     if (active === current) return
     current = active
